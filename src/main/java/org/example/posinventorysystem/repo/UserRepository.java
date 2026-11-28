@@ -10,7 +10,7 @@ import java.util.Optional;
 public class UserRepository implements GenericRepository<User, Integer> {
 
     private static final String BASE_SELECT =
-            "SELECT user_id, full_name, username, password_hash, role_id, is_active FROM user";
+            "SELECT user_id, full_name, username, password_hash, password_salt, role_id, is_active FROM user";
 
     @Override
     public Optional<User> findById(Integer id) {
@@ -62,13 +62,14 @@ public class UserRepository implements GenericRepository<User, Integer> {
     }
 
     public Integer insert(Connection conn, User user) throws SQLException {
-        String sql = "INSERT INTO user (full_name, username, password_hash, role_id, is_active) "
-                + "VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO user (full_name, username, password_hash, password_salt, role_id, is_active) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
         int generatedId = JdbcExecutor.executeInsert(conn, sql, ps -> { ps.setString(1, user.getFullName());
             ps.setString(2, user.getUsername());
             ps.setString(3, user.getPasswordHash());
-            ps.setInt(4, user.getRoleId());
-            ps.setBoolean(5, user.isActive()); });
+            ps.setString(4, user.getPasswordSalt());
+            ps.setInt(5, user.getRoleId());
+            ps.setBoolean(6, user.isActive()); });
         user.setUserId(generatedId);
         return generatedId;
     }
@@ -87,16 +88,22 @@ public class UserRepository implements GenericRepository<User, Integer> {
             ps.setInt(5, user.getUserId()); }) > 0;
     }
 
-    /** Updates only the password hash for a non-deleted user. */
-    public boolean updatePassword(Integer userId, String passwordHash) {
-        return JdbcExecutor.withConnection("Failed to update password for user id: " + userId, conn -> updatePassword(conn, userId, passwordHash));
+    /**
+     * Updates only the password hash and its matching salt for a non-deleted
+     * user. The two must always be replaced together — a hash is meaningless
+     * without the salt it was computed with, so there is no overload that
+     * takes the hash alone.
+     */
+    public boolean updatePassword(Integer userId, String passwordHash, String passwordSalt) {
+        return JdbcExecutor.withConnection("Failed to update password for user id: " + userId, conn -> updatePassword(conn, userId, passwordHash, passwordSalt));
     }
 
     /** Connection-aware overload for use inside a business-layer transaction. */
-    public boolean updatePassword(Connection conn, Integer userId, String passwordHash) throws SQLException {
-        String sql = "UPDATE user SET password_hash = ? WHERE user_id = ? AND deleted_at IS NULL";
+    public boolean updatePassword(Connection conn, Integer userId, String passwordHash, String passwordSalt) throws SQLException {
+        String sql = "UPDATE user SET password_hash = ?, password_salt = ? WHERE user_id = ? AND deleted_at IS NULL";
         return JdbcExecutor.executeUpdate(conn, sql, ps -> { ps.setString(1, passwordHash);
-            ps.setInt(2, userId); }) > 0;
+            ps.setString(2, passwordSalt);
+            ps.setInt(3, userId); }) > 0;
     }
 
     public boolean softDelete(Connection conn, Integer id) throws SQLException {
@@ -115,6 +122,7 @@ public class UserRepository implements GenericRepository<User, Integer> {
         user.setFullName(rs.getString("full_name"));
         user.setUsername(rs.getString("username"));
         user.setPasswordHash(rs.getString("password_hash"));
+        user.setPasswordSalt(rs.getString("password_salt"));
         user.setRoleId(rs.getInt("role_id"));
         user.setActive(rs.getBoolean("is_active"));
         return user;

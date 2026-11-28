@@ -58,10 +58,11 @@ INSERT INTO customer (customer_id, customer_name, phone, address) VALUES
 -- ------------------------------------------------------------
 -- user  (password_hash values are placeholders — bcrypt('password123') style)
 -- ------------------------------------------------------------
-INSERT INTO user (user_id, full_name, username, password_hash, role_id, is_active) VALUES
-                                                                                       (1, 'Fady Admin', 'fady.admin', '$2y$10$abcdefghijklmnopqrstuv1234567890ABCDEFGHIJKLMNOPQRS', 1, 1),
-                                                                                       (2, 'Hana Mostafa', 'hana.m', '$2y$10$abcdefghijklmnopqrstuv1234567890ABCDEFGHIJKLMNOPQRT', 2, 1),
-                                                                                       (3, 'Youssef Tarek', 'youssef.t', '$2y$10$abcdefghijklmnopqrstuv1234567890ABCDEFGHIJKLMNOPQRU', 2, 1);
+-- password_hash here is a placeholder SHA-256(salt + plaintext) hex digest, not a real credential.
+INSERT INTO user (user_id, full_name, username, password_hash, password_salt, role_id, is_active) VALUES
+                                                                                       (1, 'Fady Admin', 'fady.admin', 'a94a8fe5ccb19ba61c4c0873d391e987982fbbd3', 'f3a1c9d8e2b74a0190fd6c5e8b2a1d77', 1, 1),
+                                                                                       (2, 'Hana Mostafa', 'hana.m', '0f1e2d3c4b5a69788796a5b4c3d2e1f0a9b8c7d6', '7b2e4f9a1c8d0361eafb52d9c6a3f108', 2, 1),
+                                                                                       (3, 'Youssef Tarek', 'youssef.t', '9c8b7a6f5e4d3c2b1a0918273645fedcba987654', '3d9f6b1e8a2c5074bcfd91e0a7c4b2f6', 2, 1);
 
 -- ------------------------------------------------------------
 -- product (is_active defaults to 1 — all active/sellable)

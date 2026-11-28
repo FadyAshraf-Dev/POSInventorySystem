@@ -6,6 +6,7 @@ public class User {
     private String fullName;
     private String username;
     private String passwordHash;
+    private String passwordSalt;
     private Integer roleId;
     private boolean active;
 
@@ -13,11 +14,12 @@ public class User {
     }
 
     public User(Integer userId, String fullName, String username, String passwordHash,
-                Integer roleId, boolean active) {
+                String passwordSalt, Integer roleId, boolean active) {
         this.userId = userId;
         this.fullName = fullName;
         this.username = username;
         this.passwordHash = passwordHash;
+        this.passwordSalt = passwordSalt;
         this.roleId = roleId;
         this.active = active;
     }
@@ -52,6 +54,14 @@ public class User {
 
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+    }
+
+    public String getPasswordSalt() {
+        return passwordSalt;
+    }
+
+    public void setPasswordSalt(String passwordSalt) {
+        this.passwordSalt = passwordSalt;
     }
 
     public Integer getRoleId() {
