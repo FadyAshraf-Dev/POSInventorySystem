@@ -32,5 +32,11 @@ final class Validator {
         if (p.getBarcode() != null && p.getBarcode().isBlank()) p.setBarcode(null); // blank barcode = no barcode
     }
 
+    public static void validatePerson(String name, String phone) {
+        Check.that(name != null && !name.isBlank(), "Name is required.");
+        if (phone != null && !phone.isBlank()) {
+            Check.that(phone.trim().matches("[0-9+()\\-\\s]{7,20}"), "Phone number is not valid.");
+        }
+    }
 
 }
