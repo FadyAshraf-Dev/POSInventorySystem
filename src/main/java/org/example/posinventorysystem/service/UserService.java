@@ -34,7 +34,7 @@ public class UserService {
     }
 
     public int add(User user, String password) {
-       // CurrentUser.requireAdmin();
+        CurrentUser.requireAdmin();
         validateUser(user);
         Validator.validatePassword(password);
         Check.that(roleRepo.findById(user.getRoleId()).isPresent(), "Role not found.");
