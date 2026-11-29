@@ -13,7 +13,12 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 /**
- * The cashier's brain: checkout, refund, receipts and sales lookups.
+ * The cashier's brain: pricing, checkout, receipts and sales lookups. (Returns live in ReturnService.)
+ * 1-make sale
+ * 2-make sale item
+ * 3-make payment
+ * 4-update quantity of product in stock
+ * 5-make movement
  */
 public class SaleService {
     private static final Set<String> METHODS = Set.of("cash", "card", "mobile", "other");
@@ -22,11 +27,11 @@ public class SaleService {
     private final SaleRepository saleRepo = new SaleRepository();
     private final SaleItemRepository saleItemRepo = new SaleItemRepository();
     private final PaymentRepository paymentRepo = new PaymentRepository();
-    private final MovementRepository movementRepo = new MovementRepository();
     private final SettingRepository settingRepo = new SettingRepository();
+    private final SaleHelper helper = new SaleHelper();
 
-   
-   public SaleTotals calculate(CheckoutRequest req) {
+    //
+    public SaleTotals calculate(CheckoutRequest req) {
         CurrentUser.requireLogin();
         Validator.validateSale(req);
         return ServiceTx.run(conn -> {
@@ -40,15 +45,17 @@ public class SaleService {
         return ServiceTx.run(this::nextInvoiceNo);
     }
 
-    public SaleReceipt completeSale(int cashierId, CheckoutRequest req) {
+    public SaleReceipt completeSale(CheckoutRequest req) {
         CurrentUser.requireLogin();
         Validator.validateSale(req);
+
+        int cashierId = CurrentUser.getUser().getUserId();
 
         return ServiceTx.run(conn -> {
             PricedCart cart = priceCart(conn, req);
             PaymentPlan plan = planPayments(req.payments(), cart.total());
 
-            Sale sale = newSale(cashierId, req.customerId(), cart, nextInvoiceNo(conn), "completed");
+            Sale sale = newSale(cashierId, req.customerId(), cart, nextInvoiceNo(conn), SaleHelper.COMPLETED);
             int saleId = saleRepo.insert(conn, sale);
 
             for (SaleItem item : cart.items()) {
@@ -56,52 +63,18 @@ public class SaleService {
                 saleItemRepo.insert(conn, item);
 
                 Product product = cart.products().get(item.getProductId());
-                if (!productRepo.adjustStock(conn, item.getProductId(), -item.getQuantity())) {
+                if (!helper.moveStock(conn, item.getProductId(), -item.getQuantity(), "sale",
+                        saleId, "Sale " + sale.getInvoiceNo(), cashierId)) {
                     // rolls everything back; ServiceTx re-throws this with its message
                     throw new InsufficientStockException(product.getProductName(), item.getQuantity());
                 }
-                movementRepo.insert(conn, MovementFactory.of(item.getProductId(), "sale",
-                        -item.getQuantity(), saleId, "Sale " + sale.getInvoiceNo(), cashierId));
             }
 
             for (Payment payment : plan.toRecord()) {
                 payment.setSaleId(saleId);
                 paymentRepo.insert(conn, payment);
             }
-            return buildReceipt(conn, sale, plan.change());
-        });
-    }
-
-    // =====================================================================
-    // Refund (admin)
-    // =====================================================================
-
-    /**
-     * Refunds a completed sale as a whole: every item goes back to stock, the ledger gets
-     * 'return' rows, and the sale becomes 'refunded' (so it no longer counts in the reports).
-     * All or nothing, and a sale can be refunded only once.
-     * NOTE: payments are an insert-only ledger, so the money paid back is not recorded.
-     */
-    public void refund(int saleId, String reason) {
-        CurrentUser.requireAdmin();
-        Check.that(reason != null && !reason.isBlank(), "Enter a reason for the refund.");
-        int adminId = CurrentUser.getUser().getUserId();
-
-        ServiceTx.run(conn -> {
-            Sale sale = saleRepo.findById(conn, saleId)
-                    .orElseThrow(() -> new BusinessException("Sale not found."));
-            Check.that("completed".equals(sale.getStatus()), "Only completed sales can be refunded.");
-
-            for (SaleItem item : saleItemRepo.findBySaleId(conn, saleId)) {
-                if (!productRepo.adjustStock(conn, item.getProductId(), item.getQuantity())) {
-                    throw new BusinessException("Cannot return stock: product #" + item.getProductId()
-                            + " was deleted. Restore the product first.");
-                }
-                movementRepo.insert(conn, MovementFactory.of(item.getProductId(), "return", item.getQuantity(),
-                        saleId, "Refund " + sale.getInvoiceNo() + ": " + reason.trim(), adminId));
-            }
-            sale.setStatus("refunded");
-            return saleRepo.update(conn, sale);
+            return helper.buildReceipt(conn, sale, plan.change());
         });
     }
 
@@ -112,9 +85,8 @@ public class SaleService {
     public SaleReceipt getReceipt(int saleId) {
         CurrentUser.requireLogin();
         return ServiceTx.run(conn -> {
-            Sale sale = saleRepo.findById(conn, saleId)
-                    .orElseThrow(() -> new BusinessException("Sale not found."));
-            return buildReceipt(conn, sale, BigDecimal.ZERO);
+            Sale sale = helper.requireSale(conn, saleId);
+            return helper.buildReceipt(conn, sale, BigDecimal.ZERO);
         });
     }
 
@@ -134,6 +106,7 @@ public class SaleService {
     // Internals
     // =====================================================================
 
+    //helper dto
     private record PricedCart(List<SaleItem> items, Map<Integer, Product> products,
                               BigDecimal subtotal, BigDecimal discount, BigDecimal tax, BigDecimal total) { }
 
@@ -259,18 +232,5 @@ public class SaleService {
         } catch (NumberFormatException e) {
             return -1;
         }
-    }
-
-    private SaleReceipt buildReceipt(Connection conn, Sale sale, BigDecimal change) throws SQLException {
-        List<ReceiptLine> lines = new ArrayList<>();
-        for (SaleItem item : saleItemRepo.findBySaleId(conn, sale.getSaleId())) {
-            String name = productRepo.findById(conn, item.getProductId())
-                    .map(Product::getProductName).orElse("Product #" + item.getProductId());
-            lines.add(new ReceiptLine(name, item.getQuantity(), item.getUnitPrice(),
-                    item.getDiscount(), item.getLineTotal()));
-        }
-        List<Payment> payments = paymentRepo.findBySaleId(conn, sale.getSaleId());
-        Setting store = settingRepo.findAll(conn).stream().findFirst().orElse(null);
-        return new SaleReceipt(sale, store, lines, payments, change);
     }
 }
