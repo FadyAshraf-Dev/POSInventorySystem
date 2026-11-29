@@ -3,6 +3,7 @@ module org.example.posinventorysystem {
     requires javafx.fxml;
     requires java.sql;
     requires com.zaxxer.hikari;
+    requires org.slf4j;
 
     opens org.example.posinventorysystem.app to javafx.fxml, javafx.graphics;
     opens org.example.posinventorysystem.controller to javafx.fxml;
