@@ -16,8 +16,7 @@ public class CategoryService {
 
     public List<Category> search(String term) {
         CurrentUser.requireLogin();
-        List<Category> found = (term == null || term.isBlank()) ? categoryRepo.findAll() : categoryRepo.search(term);
-        return found;
+        return (term == null || term.isBlank()) ? categoryRepo.findAll() : categoryRepo.search(term);
     }
 
     public int add(Category category) {
@@ -44,6 +43,13 @@ public class CategoryService {
         ServiceTx.run(conn -> {
             Check.that(!categoryRepo.hasProducts(conn, categoryId), "This category still has products.");
             return categoryRepo.softDelete(conn, categoryId);
+        });
+    }
+    public void restore(int categoryId) {
+        CurrentUser.requireAdmin();
+        ServiceTx.run(conn -> {
+            Check.that(!categoryRepo.hasProducts(conn, categoryId), "This category still has products.");
+            return categoryRepo.restore(conn, categoryId);
         });
     }
 

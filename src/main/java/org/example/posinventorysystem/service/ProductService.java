@@ -1,8 +1,10 @@
 package org.example.posinventorysystem.service;
 
 import org.example.posinventorysystem.model.Product;
+import org.example.posinventorysystem.repo.CategoryRepository;
 import org.example.posinventorysystem.repo.MovementRepository;
 import org.example.posinventorysystem.repo.ProductRepository;
+import org.example.posinventorysystem.repo.UnitRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -10,7 +12,9 @@ import java.util.Optional;
 
 public class ProductService {
     private final ProductRepository productRepo = new ProductRepository();
+    private final CategoryRepository categoryRepo = new CategoryRepository();
     private final MovementRepository movementRepo = new MovementRepository();
+    private final UnitRepository unitRepo = new UnitRepository();
 
     public List<Product> getAll() {
         CurrentUser.requireAdmin();
@@ -37,6 +41,11 @@ public class ProductService {
         int adminId = CurrentUser.getUser().getUserId();
         return ServiceTx.run(conn -> {
             Check.that(!productRepo.barcodeExists(conn, product.getBarcode(), null), "Barcode already exists.");
+            Check.that(categoryRepo.findById(conn, product.getCategoryId()).isPresent(),
+                    "Category not found (it may have been deleted).");
+            Check.that(unitRepo.findById(conn, product.getUnitId()).isPresent(),
+                    "Unit not found (it may have been deleted).");
+
             int id = productRepo.insert(conn, product);
             if (product.getQuantityInStock() > 0) {
                 movementRepo.insert(conn, MovementFactory.of(id, "opening_stock",
@@ -46,7 +55,6 @@ public class ProductService {
         });
     }
 
-
     public void update(Product product) {
         CurrentUser.requireAdmin();
         Validator.validateProduct(product);
@@ -54,6 +62,12 @@ public class ProductService {
             Product current = productRepo.findById(conn, product.getProductId())
                     .orElseThrow(() -> new BusinessException("Product not found."));
             Check.that(!productRepo.barcodeExists(conn, product.getBarcode(), product.getProductId()), "Barcode already exists.");
+
+            Check.that(categoryRepo.findById(conn, product.getCategoryId()).isPresent(),
+                    "Category not found (it may have been deleted).");
+
+            Check.that(unitRepo.findById(conn, product.getUnitId()).isPresent(),
+                    "Unit not found (it may have been deleted).");
             product.setQuantityInStock(current.getQuantityInStock());//to prevent any adding quantity by update to can make movement
             return productRepo.update(conn, product);
         });

@@ -1,11 +1,13 @@
 package org.example.posinventorysystem.app;
 
 import javafx.application.Application;
+import org.example.posinventorysystem.model.Category;
+import org.example.posinventorysystem.model.Product;
 import org.example.posinventorysystem.repo.UserRepository;
-import org.example.posinventorysystem.service.AuthService;
-import org.example.posinventorysystem.service.CurrentUser;
+import org.example.posinventorysystem.service.*;
 import org.example.posinventorysystem.model.User;
-import org.example.posinventorysystem.service.UserService;
+
+import java.math.BigDecimal;
 
 
 public class Launcher {
