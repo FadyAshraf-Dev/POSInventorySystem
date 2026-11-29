@@ -2,6 +2,8 @@ package org.example.posinventorysystem.service;
 
 import org.example.posinventorysystem.model.Category;
 import org.example.posinventorysystem.model.Product;
+import org.example.posinventorysystem.service.dto.CartLine;
+import org.example.posinventorysystem.service.dto.CheckoutRequest;
 
 final class Validator {
 
@@ -39,4 +41,12 @@ final class Validator {
         }
     }
 
+    public static void validateSale(CheckoutRequest req) {
+        Check.that(req != null && !req.lines().isEmpty(), "The cart is empty.");
+        for (CartLine line : req.lines()) {
+            Check.that(line.quantity() > 0, "Quantity must be greater than zero.");
+            Check.that(line.discount().signum() >= 0, "Discount cannot be negative.");
+        }
+        Check.that(req.invoiceDiscount().signum() >= 0, "Invoice discount cannot be negative.");
+    }
 }
