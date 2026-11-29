@@ -28,14 +28,9 @@
                   <Font name="Georgia Bold" size="15.0" />
                </font>
             </Label>
-            <Label layoutX="300.0" layoutY="10.0" text="Welcome, Cashier" textFill="WHITE">
+            <Label layoutX="343.0" layoutY="10.0" text="Selling" textFill="WHITE">
                <font>
                   <Font name="Georgia Bold" size="22.0" />
-               </font>
-            </Label>
-            <Label fx:id="lblDate" layoutX="695.0" layoutY="28.0" text="1/1/2021" textFill="WHITE">
-               <font>
-                  <Font name="Georgia Bold" size="14.0" />
                </font>
             </Label>
 
@@ -66,11 +61,11 @@
             <!-- Top-Right Cart / Current Order Table -->
             <TableView fx:id="tblOrder" layoutX="298.0" layoutY="50.0" prefHeight="135.0" prefWidth="500.0" style="-fx-base: #5C6BC0; -fx-control-inner-background: #FFFFFF;">
                <columns>
-                  <TableColumn fx:id="colOrderProdId" prefWidth="75.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="ProdId" />
-                  <TableColumn fx:id="colOrderProdName" prefWidth="125.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="ProdName" />
-                  <TableColumn fx:id="colOrderProdPrice" prefWidth="100.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="ProdPrice" />
-                  <TableColumn fx:id="colOrderProdQty" prefWidth="100.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="ProdQty" />
-                  <TableColumn fx:id="colOrderTotal" prefWidth="100.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="Total" />
+                  <TableColumn fx:id="colOrderProdId" prefWidth="75.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="product_id" />
+                  <TableColumn fx:id="colOrderProdName" prefWidth="125.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="product_name" />
+                  <TableColumn fx:id="colOrderProdPrice" prefWidth="100.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="unit_price" />
+                  <TableColumn fx:id="colOrderProdQty" prefWidth="100.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="quantity" />
+                  <TableColumn fx:id="colOrderTotal" prefWidth="100.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="line_total" />
                </columns>
             </TableView>
 
@@ -91,8 +86,8 @@
 
             <TableView fx:id="tblProducts" layoutX="20.0" layoutY="295.0" prefHeight="210.0" prefWidth="245.0" style="-fx-base: #2B78E4; -fx-control-inner-background: #FFFFFF;">
                <columns>
-                  <TableColumn fx:id="colProdName" prefWidth="135.0" style="-fx-background-color: #2B78E4; -fx-font-family: Georgia; -fx-font-weight: bold;" text="ProdName" />
-                  <TableColumn fx:id="colProdPrice" prefWidth="110.0" style="-fx-background-color: #2B78E4; -fx-font-family: Georgia; -fx-font-weight: bold;" text="ProdPrice" />
+                  <TableColumn fx:id="colProdName" prefWidth="135.0" style="-fx-background-color: #2B78E4; -fx-font-family: Georgia; -fx-font-weight: bold;" text="product_name" />
+                  <TableColumn fx:id="colProdPrice" prefWidth="110.0" style="-fx-background-color: #2B78E4; -fx-font-family: Georgia; -fx-font-weight: bold;" text="selling_price" />
                </columns>
             </TableView>
 
@@ -102,7 +97,7 @@
                   <Font name="Georgia Bold" size="14.0" />
                </font>
             </Label>
-            <Label layoutX="525.0" layoutY="265.0" text="BillId" textFill="WHITE">
+            <Label layoutX="525.0" layoutY="265.0" text="sale_id" textFill="WHITE">
                <font>
                   <Font name="Georgia Bold" size="14.0" />
                </font>
@@ -112,15 +107,17 @@
 
             <TableView fx:id="tblSellsList" layoutX="298.0" layoutY="295.0" prefHeight="210.0" prefWidth="500.0" style="-fx-base: #5C6BC0; -fx-control-inner-background: #FFFFFF;">
                <columns>
-                  <TableColumn fx:id="colBillId" prefWidth="105.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="BillId" />
-                  <TableColumn fx:id="colSellerName" prefWidth="145.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="SellerName" />
-                  <TableColumn fx:id="colSellDate" prefWidth="125.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="SellDate" />
-                  <TableColumn fx:id="colTotalAmt" prefWidth="125.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="TotalAmt" />
+                  <TableColumn fx:id="colBillId" prefWidth="105.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="sale_id" />
+                  <TableColumn fx:id="colSellerName" prefWidth="145.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="full_name" />
+                  <TableColumn fx:id="colSellDate" prefWidth="125.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="sale_date" />
+                  <TableColumn fx:id="colTotalAmt" prefWidth="125.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="total" />
                </columns>
             </TableView>
 
             <Button fx:id="btnPrint" layoutX="728.0" layoutY="512.0" mnemonicParsing="false" style="-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-family: Georgia; -fx-font-weight: bold; -fx-font-size: 14px; -fx-cursor: hand;" text="Print" />
          </children>
       </AnchorPane>
+      <Button fx:id="btnAddOrder1" layoutX="22.0" layoutY="58.0" mnemonicParsing="false" style="-fx-background-color: #E2A416; -fx-font-family: Georgia; -fx-font-weight: bold; -fx-font-size: 14px; -fx-cursor: hand;" text="Selling" textFill="WHITE" />
+      <Button fx:id="btnAddOrder11" layoutX="17.0" layoutY="122.0" mnemonicParsing="false" style="-fx-background-color: transparent; -fx-font-family: Georgia; -fx-font-weight: bold; -fx-font-size: 14px; -fx-cursor: hand;" text="Refunds" />
    </children>
 </AnchorPane>
