@@ -13,7 +13,7 @@
 
 <AnchorPane prefHeight="500.0" prefWidth="750.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
    <children>
-      <StackPane layoutX="53.0" layoutY="24.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="450.0" prefWidth="650.0" style="-fx-background-color: #E2A416;">
+      <StackPane layoutX="50.0" layoutY="25.0" prefHeight="450.0" prefWidth="650.0" style="-fx-background-color: #E2A416;" AnchorPane.bottomAnchor="25.0" AnchorPane.leftAnchor="50.0" AnchorPane.rightAnchor="50.0" AnchorPane.topAnchor="25.0">
          <children>
             <VBox maxHeight="-Infinity" maxWidth="380.0" prefHeight="200.0" prefWidth="100.0" spacing="16.0">
                <children>
@@ -26,7 +26,7 @@
                         </Label>
                         <Label text="Sign in to your account" textAlignment="CENTER" textFill="WHITE">
                            <font>
-                              <Font size="26.0" />
+                              <Font size="20.0" />
                            </font>
                         </Label>
                      </children>
@@ -36,19 +36,19 @@
                         <VBox prefHeight="200.0" prefWidth="100.0" spacing="4.0">
                            <children>
                               <Label opacity="0.5" text="Username or ID" textFill="WHITE" />
-                              <TextField fx:id="usernameField" style="-fx-background-radius: 50;" />
+                              <TextField fx:id="usernameField" prefHeight="30.0" style="-fx-background-radius: 15; -fx-border-radius: 15; -fx-padding: 4 12 4 12;" />
                            </children>
                         </VBox>
                         <VBox prefHeight="200.0" prefWidth="100.0" spacing="4.0">
                            <children>
                               <Label opacity="0.5" text="Password" textFill="WHITE" />
-                              <PasswordField fx:id="passwordField" style="-fx-background-radius: 50;" />
+                              <PasswordField fx:id="passwordField" prefHeight="30.0" style="-fx-background-radius: 15; -fx-border-radius: 15; -fx-padding: 4 12 4 12;" />
                            </children>
                         </VBox>
                      </children>
                   </VBox>
-                  <Label text="ERROR : username or password are incorrect" textFill="RED" visible="false" />
-                  <Button defaultButton="true" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="26.0" prefWidth="237.0" style="-fx-background-radius: 50; -fx-background-color: lightblue;" text="Log in">
+                  <Label fx:id="lblError" text="ERROR : username or password are incorrect" textFill="RED" visible="false" />
+                  <Button fx:id="btnLogin" defaultButton="true" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="26.0" prefWidth="237.0" style="-fx-background-radius: 50; -fx-background-color: lightblue;" text="Log in">
                      <font>
                         <Font name="System Bold" size="24.0" />
                      </font>
