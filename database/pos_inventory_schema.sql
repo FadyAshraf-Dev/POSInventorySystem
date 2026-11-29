@@ -81,7 +81,6 @@ CREATE TABLE user (
                       full_name       VARCHAR(150) NOT NULL,
                       username        VARCHAR(100) NOT NULL UNIQUE,
                       password_hash   VARCHAR(255) NOT NULL,
-                      password_salt   VARCHAR(255) NOT NULL,
                       role_id         INT NOT NULL,
                       is_active       TINYINT(1) NOT NULL DEFAULT 1,
                       deleted_at      DATETIME(6) NULL,
