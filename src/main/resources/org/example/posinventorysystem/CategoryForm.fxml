@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!-- Add / Edit Category dialog (open it as a modal Stage from the Categories page).
+     The only editable column of category is category_name; category_id is auto-generated, so it is not shown.
+     Change the title to "Edit Category" via #formTitleLabel. -->
+<VBox styleClass="dialog" prefWidth="440" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      stylesheets="@Dashboard.css, @Pages.css">
+
+    <HBox styleClass="dialog-head" alignment="CENTER_LEFT">
+        <VBox HBox.hgrow="ALWAYS" spacing="2">
+            <Label fx:id="formTitleLabel" styleClass="card-title" text="Add Category"/>
+            <Label styleClass="muted" text="Enter the category name below"/>
+        </VBox>
+        <Button fx:id="closeFormButton" styleClass="icon-button" prefWidth="36" prefHeight="36">
+            <graphic><SVGPath styleClass="icon-gray" content="M6 6l12 12M18 6L6 18"/></graphic></Button>
+    </HBox>
+
+    <VBox styleClass="dialog-body" spacing="16">
+        <VBox spacing="6">
+            <Label styleClass="field-label" text="Category name"/>
+            <TextField fx:id="categoryNameField" styleClass="form-field" promptText="e.g. Dairy"/>
+        </VBox>
+
+        <!-- Validation message (controller sets text and visibility) -->
+        <Label fx:id="formErrorLabel" styleClass="text-red" text="" visible="false" managed="false"/>
+    </VBox>
+
+    <HBox styleClass="dialog-foot" alignment="CENTER_RIGHT" spacing="8">
+        <Button fx:id="cancelCategoryButton" styleClass="btn-secondary" text="Cancel"/>
+        <Button fx:id="saveCategoryButton" styleClass="btn-primary" text="Save Category"/>
+    </HBox>
+</VBox>

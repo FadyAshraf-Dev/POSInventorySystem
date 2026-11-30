@@ -1,0 +1,39 @@
+/* ===== Pages.css : additive styles shared by all Admin pages =====
+   Load AFTER Dashboard.css. Only NEW classes live here; nothing from Dashboard.css is overridden. */
+
+/* ----- Form controls ----- */
+.field-label { -fx-text-fill: #0F172A; -fx-font-size: 12px; -fx-font-weight: 600; }
+.form-field, .form-field:focused {
+    -fx-background-color: white; -fx-background-insets: 0; -fx-background-radius: 6;
+    -fx-border-color: #CBD5E1; -fx-border-radius: 6; -fx-padding: 0 12; -fx-pref-height: 40;
+    -fx-text-fill: #0F172A; -fx-prompt-text-fill: #64748B;
+}
+.form-field:focused { -fx-border-color: #2563EB; -fx-border-width: 2; }
+.form-combo, .form-combo:focused {
+    -fx-background-color: white; -fx-background-insets: 0; -fx-background-radius: 6;
+    -fx-border-color: #CBD5E1; -fx-border-radius: 6; -fx-pref-height: 40; -fx-cursor: hand;
+}
+.form-combo:focused { -fx-border-color: #2563EB; -fx-border-width: 2; }
+.form-combo > .list-cell { -fx-text-fill: #0F172A; -fx-padding: 0 12; -fx-background-color: transparent; }
+.form-combo > .arrow-button { -fx-background-color: transparent; -fx-padding: 0 12 0 0; }
+.form-combo > .arrow-button > .arrow { -fx-background-color: #475569; }
+.combo-box-popup .list-cell:filled:hover, .combo-box-popup .list-cell:filled:selected {
+    -fx-background-color: #DBEAFE; -fx-text-fill: #1D4ED8;
+}
+
+/* ----- Extra button / icon / badge variants ----- */
+.btn-sm { -fx-pref-height: 32; -fx-padding: 0 12; }
+.icon-red { -fx-fill: transparent; -fx-stroke: #B91C1C; -fx-stroke-width: 1.8; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
+.badge-green { -fx-background-color: #F0FDF4; -fx-text-fill: #15803D; -fx-background-radius: 99; -fx-font-size: 11px; -fx-font-weight: 500; -fx-padding: 3 10; }
+
+/* ----- Table helpers ----- */
+.filter-bar { -fx-padding: 0 20 16 20; }
+.table-footer { -fx-padding: 12 20; -fx-border-color: #E2E8F0 transparent transparent transparent; }
+
+/* ----- Dialog (modal forms) ----- */
+.dialog { -fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #E2E8F0; -fx-border-radius: 12;
+    -fx-font-family: "Inter", "Segoe UI", sans-serif; -fx-font-size: 13px; }
+.dialog-head { -fx-padding: 20 24 16 24; -fx-border-color: transparent transparent #E2E8F0 transparent; }
+.dialog-body { -fx-padding: 20 24; }
+.dialog-foot { -fx-padding: 16 24; -fx-background-color: #F8FAFC; -fx-background-radius: 0 0 12 12;
+    -fx-border-color: #E2E8F0 transparent transparent transparent; }

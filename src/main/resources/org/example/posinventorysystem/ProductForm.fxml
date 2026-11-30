@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.collections.FXCollections?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!-- Add / Edit Product dialog (open it as a modal Stage from the Products page).
+     Every field is a column of the product table; category and unit are chosen from category / unit rows.
+     product_id is auto-generated, so it is not shown. Change the title to "Edit Product" via #formTitleLabel. -->
+<VBox styleClass="dialog" prefWidth="560" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      stylesheets="@Dashboard.css, @pages.css">
+
+    <HBox styleClass="dialog-head" alignment="CENTER_LEFT">
+        <VBox HBox.hgrow="ALWAYS" spacing="2">
+            <Label fx:id="formTitleLabel" styleClass="card-title" text="Add Product"/>
+            <Label styleClass="muted" text="Fill in the product details below"/>
+        </VBox>
+        <Button fx:id="closeFormButton" styleClass="icon-button" prefWidth="36" prefHeight="36">
+            <graphic><SVGPath styleClass="icon-gray" content="M6 6l12 12M18 6L6 18"/></graphic></Button>
+    </HBox>
+
+    <GridPane styleClass="dialog-body" hgap="16" vgap="16">
+        <columnConstraints>
+            <ColumnConstraints percentWidth="50"/><ColumnConstraints percentWidth="50"/>
+        </columnConstraints>
+
+        <VBox spacing="6" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="0">
+            <Label styleClass="field-label" text="Product name"/>
+            <TextField fx:id="productNameField" styleClass="form-field" promptText="e.g. Fresh Milk 1L"/>
+        </VBox>
+
+        <VBox spacing="6" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="1">
+            <Label styleClass="field-label" text="Barcode"/>
+            <TextField fx:id="barcodeField" styleClass="form-field" promptText="e.g. 6221000100012"/>
+        </VBox>
+
+        <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="2">
+            <Label styleClass="field-label" text="Category"/>
+            <ComboBox fx:id="categoryCombo" styleClass="form-combo" promptText="Select category" maxWidth="Infinity"/>
+        </VBox>
+        <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="2">
+            <Label styleClass="field-label" text="Unit"/>
+            <ComboBox fx:id="unitCombo" styleClass="form-combo" promptText="Select unit" maxWidth="Infinity"/>
+        </VBox>
+
+        <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="3">
+            <Label styleClass="field-label" text="Cost price (EGP)"/>
+            <TextField fx:id="costPriceField" styleClass="form-field" promptText="0.00"/>
+        </VBox>
+        <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="3">
+            <Label styleClass="field-label" text="Selling price (EGP)"/>
+            <TextField fx:id="sellingPriceField" styleClass="form-field" promptText="0.00"/>
+        </VBox>
+
+        <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="4">
+            <Label styleClass="field-label" text="Quantity in stock"/>
+            <TextField fx:id="quantityField" styleClass="form-field" promptText="0"/>
+        </VBox>
+        <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="4">
+            <Label styleClass="field-label" text="Reorder level"/>
+            <TextField fx:id="reorderLevelField" styleClass="form-field" promptText="0"/>
+        </VBox>
+
+        <!-- Validation message (controller sets text and visibility) -->
+        <Label fx:id="formErrorLabel" styleClass="text-red" text="" visible="false" managed="false"
+               GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="5"/>
+    </GridPane>
+
+    <HBox styleClass="dialog-foot" alignment="CENTER_RIGHT" spacing="8">
+        <Button fx:id="cancelProductButton" styleClass="btn-secondary" text="Cancel"/>
+        <Button fx:id="saveProductButton" styleClass="btn-primary" text="Save Product"/>
+    </HBox>
+</VBox>
