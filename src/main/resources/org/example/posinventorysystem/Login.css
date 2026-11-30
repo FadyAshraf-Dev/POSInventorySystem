@@ -1,0 +1,352 @@
+/* ==========================================================================
+   Login.css  -  JavaFX CSS for Login.fxml
+   Design tokens (from the approved design system)
+     navy-950 #0A1628 | blue-600 #2563EB | blue-700 #1D4ED8 | blue-800 #1E40AF
+     blue-100 #DBEAFE | blue-200 #BFDBFE | slate-900 #0F172A | slate-600 #475569
+     slate-500 #64748B | slate-400 #94A3B8 | slate-300 #CBD5E1 | slate-200 #E2E8F0
+     slate-100 #F1F5F9 | red-600 #DC2626 | red-700 #B91C1C | amber-600 #D97706
+   Radius: fields/buttons 6, card 14, logo 12. Control height: 40.
+   ========================================================================== */
+
+/* ---------- Root / typography ---------- */
+.login-root {
+    -fx-font-family: "Inter", "Segoe UI", "System";
+    -fx-font-size: 13px;
+    -fx-background-color: #FFFFFF;
+    -fx-focus-color: #2563EB;
+    -fx-faint-focus-color: transparent;
+}
+
+.form-column {
+    -fx-background-color: #FFFFFF;
+    -fx-padding: 24px;
+}
+
+/* ---------- Brand panel ---------- */
+.brand-panel {
+    -fx-background-color: #0A1628;
+    -fx-padding: 48px;
+}
+
+.logo-badge {
+    -fx-background-color: #2563EB;
+    -fx-background-radius: 12px;
+}
+
+.logo-icon {
+    -fx-fill: transparent;
+    -fx-stroke: #FFFFFF;
+    -fx-stroke-width: 1.8px;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.brand-title {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 22px;
+    -fx-font-weight: 600;
+    -fx-line-spacing: 3px;
+}
+
+.brand-subtitle {
+    -fx-text-fill: #8FA3C7;
+    -fx-font-size: 14px;
+}
+
+.brand-version {
+    -fx-text-fill: #8FA3C7;
+    -fx-font-size: 11px;
+    -fx-font-weight: 500;
+}
+
+/* ---------- Form card ---------- */
+.form-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 14px;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 14px;
+    -fx-padding: 32px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 31, 61, 0.08), 3, 0, 0, 1);
+}
+
+.form-heading {
+    -fx-text-fill: #0F172A;
+    -fx-font-size: 22px;
+    -fx-font-weight: 600;
+}
+
+.form-subtitle {
+    -fx-text-fill: #64748B;
+    -fx-font-size: 13px;
+}
+
+.field-label {
+    -fx-text-fill: #0F172A;
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+}
+
+/* ---------- Icons (stroke icons on a 24 grid, scaled in FXML) ---------- */
+.icon {
+    -fx-fill: transparent;
+    -fx-stroke: #64748B;
+    -fx-stroke-width: 1.8px;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+/* ---------- Field wrapper (icon + input + optional eye button) ---------- */
+.field-box {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 6px;
+    -fx-border-color: #CBD5E1;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-padding: 0 12px 0 12px;
+    -fx-spacing: 10px;
+    -fx-alignment: center-left;
+    -fx-min-height: 40px;
+    -fx-pref-height: 40px;
+    -fx-max-height: 40px;
+}
+
+/* Error: red border */
+.field-box.error {
+    -fx-border-color: #DC2626;
+}
+
+/* Focus: 1.5px blue border + soft blue ring. Declared after .error so focus wins. */
+.field-box.focused {
+    -fx-background-color: #DBEAFE, #FFFFFF;
+    -fx-background-insets: -3, 0;
+    -fx-background-radius: 9, 6;
+    -fx-border-color: #2563EB;
+    -fx-border-width: 1.5px;
+}
+
+.field-box.focused .icon {
+    -fx-stroke: #2563EB;
+}
+
+/* Disabled (while signing in) */
+.field-box:disabled {
+    -fx-background-color: #F1F5F9;
+}
+
+/* Transparent input that sits inside the wrapper */
+.field-input,
+.field-input:focused,
+.field-input:hover {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-text-fill: #0F172A;
+    -fx-prompt-text-fill: #94A3B8;
+    -fx-font-size: 13px;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.field-input:disabled {
+    -fx-opacity: 1;
+    -fx-text-fill: #94A3B8;
+}
+
+/* ---------- Show / hide password button ---------- */
+.eye-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6px;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.eye-button:hover,
+.eye-button:focused {
+    -fx-background-color: #F1F5F9;
+}
+
+.eye-button:disabled {
+    -fx-opacity: 1;
+    -fx-background-color: transparent;
+}
+
+/* ---------- Field-level error row ---------- */
+.field-error {
+    -fx-spacing: 4px;
+    -fx-alignment: center-left;
+}
+
+.field-error .icon {
+    -fx-stroke: #B91C1C;
+}
+
+.field-error-text {
+    -fx-text-fill: #B91C1C;
+    -fx-font-size: 12px;
+}
+
+/* ---------- Form banner (error / warning) ---------- */
+.banner {
+    -fx-spacing: 10px;
+    -fx-alignment: top-left;
+    -fx-padding: 12px 14px 12px 14px;
+    -fx-background-radius: 6px;
+    -fx-border-width: 0 0 0 3px;
+    -fx-border-radius: 6px;
+}
+
+.banner-text {
+    -fx-font-family: "Inter", "Segoe UI", "System";
+    -fx-font-size: 13px;
+}
+
+.banner-link {
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+    -fx-underline: true;
+    -fx-padding: 0;
+    -fx-border-color: transparent;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.banner-error {
+    -fx-background-color: #FEF2F2;
+    -fx-border-color: transparent transparent transparent #DC2626;
+}
+.banner-error .icon { -fx-stroke: #B91C1C; }
+.banner-error .banner-text { -fx-fill: #B91C1C; }
+.banner-error .banner-link,
+.banner-error .banner-link:visited { -fx-text-fill: #B91C1C; }
+
+.banner-warning {
+    -fx-background-color: #FFFBEB;
+    -fx-border-color: transparent transparent transparent #D97706;
+}
+.banner-warning .icon { -fx-stroke: #B45309; }
+.banner-warning .banner-text { -fx-fill: #B45309; }
+.banner-warning .banner-link,
+.banner-warning .banner-link:visited { -fx-text-fill: #B45309; }
+
+/* ---------- Remember me checkbox (18 x 18 box, radius 4) ---------- */
+.remember-me {
+    -fx-text-fill: #475569;
+    -fx-font-size: 13px;
+    -fx-label-padding: 0 0 0 8px;
+    -fx-cursor: hand;
+}
+
+.remember-me > .box {
+    -fx-background-color: #FFFFFF;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4px;
+    -fx-border-color: #CBD5E1;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-padding: 2px;
+}
+
+.remember-me > .box > .mark {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 6px;
+}
+
+.remember-me:selected > .box {
+    -fx-background-color: #2563EB;
+    -fx-border-color: #2563EB;
+}
+
+.remember-me:selected > .box > .mark {
+    -fx-background-color: #FFFFFF;
+    -fx-background-insets: 0;
+}
+
+.remember-me:focused > .box {
+    -fx-background-color: #DBEAFE, #FFFFFF;
+    -fx-background-insets: -3, 0;
+    -fx-background-radius: 7, 4;
+    -fx-border-color: #2563EB;
+}
+
+.remember-me:selected:focused > .box {
+    -fx-background-color: #DBEAFE, #2563EB;
+}
+
+/* ---------- Primary button (Sign in) ---------- */
+.primary-button {
+    -fx-background-color: #2563EB;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6px;
+    -fx-border-color: transparent;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+    -fx-padding: 0 16px 0 16px;
+    -fx-graphic-text-gap: 8px;
+    -fx-alignment: center;
+    -fx-cursor: hand;
+    -fx-min-height: 40px;
+    -fx-pref-height: 40px;
+    -fx-max-height: 40px;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.primary-button:hover {
+    -fx-background-color: #1D4ED8;
+}
+
+.primary-button:armed {
+    -fx-background-color: #1E40AF;
+}
+
+/* Keyboard focus ring (3px, blue-200) */
+.primary-button:focused {
+    -fx-background-color: #BFDBFE, #2563EB;
+    -fx-background-insets: -3, 0;
+    -fx-background-radius: 9, 6;
+}
+
+.primary-button:focused:hover {
+    -fx-background-color: #BFDBFE, #1D4ED8;
+}
+
+.primary-button:focused:armed {
+    -fx-background-color: #BFDBFE, #1E40AF;
+}
+
+/* Loading and success keep the full blue look; the button is disabled only to block double submit */
+.primary-button:disabled {
+    -fx-opacity: 1;
+    -fx-background-color: #2563EB;
+}
+
+/* ---------- Button graphics ---------- */
+.spinner-track {
+    -fx-fill: transparent;
+    -fx-stroke: rgba(255, 255, 255, 0.4);
+    -fx-stroke-width: 2px;
+}
+
+.spinner-arc {
+    -fx-fill: transparent;
+    -fx-stroke: #FFFFFF;
+    -fx-stroke-width: 2px;
+}
+
+.check-icon {
+    -fx-fill: transparent;
+    -fx-stroke: #FFFFFF;
+    -fx-stroke-width: 3px;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
