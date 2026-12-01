@@ -2,53 +2,222 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
+<?import javafx.scene.shape.Arc?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
+<?import javafx.scene.text.Text?>
+<?import javafx.scene.text.TextFlow?>
 
-<StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="505.0" prefWidth="685.0" style="-fx-background-color: #f0f2f5;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+<!--
+  Login.fxml
+  Window design: 1040 x 640, fixed size, standard OS title bar.
+  Brand panel: 480 wide (navy). Form column: remaining width, form card 360 wide, centred.
+  Icons are SVGPath nodes (24x24 design grid) scaled with scaleX/scaleY and styled by .icon in Login.css.
+-->
+<HBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      prefWidth="1040.0" prefHeight="640.0"
+      styleClass="login-root" stylesheets="@Login.css">
    <children>
-      <VBox maxHeight="-Infinity" maxWidth="380.0" prefHeight="200.0" prefWidth="100.0" spacing="16.0">
+
+      <!-- ===================== BRAND PANEL (left, 480 fixed) ===================== -->
+      <VBox fx:id="brandPanel" minWidth="480.0" prefWidth="480.0" maxWidth="480.0" styleClass="brand-panel">
          <children>
-            <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0" spacing="4.0">
+            <VBox>
                <children>
-                  <Label text="Welcome">
-                     <font>
-                        <Font name="System Italic" size="47.0" />
-                     </font>
+                  <StackPane styleClass="logo-badge"
+                             minWidth="48.0" prefWidth="48.0" maxWidth="48.0"
+                             minHeight="48.0" prefHeight="48.0" maxHeight="48.0">
+                     <children>
+                        <SVGPath styleClass="logo-icon" content="M3 4h2l2.5 11h10L20 7H6.5M9 20h0.01M17 20h0.01"
+                                 scaleX="1.0833" scaleY="1.0833" />
+                     </children>
+                     <VBox.margin>
+                        <Insets bottom="28.0" />
+                     </VBox.margin>
+                  </StackPane>
+                  <Label fx:id="brandTitleLabel" styleClass="brand-title" text="POS &amp; Inventory&#10;Management System">
+                     <VBox.margin>
+                        <Insets bottom="12.0" />
+                     </VBox.margin>
                   </Label>
-                  <Label text="Sign in to your account" textAlignment="CENTER">
-                     <font>
-                        <Font size="26.0" />
-                     </font>
-                  </Label>
+                  <Label fx:id="brandSubtitleLabel" styleClass="brand-subtitle" wrapText="true"
+                         text="Sales, stock and purchasing in one place." />
                </children>
             </VBox>
-            <VBox prefHeight="200.0" prefWidth="100.0" spacing="12.0">
-               <children>
-                  <VBox prefHeight="200.0" prefWidth="100.0" spacing="4.0">
-                     <children>
-                        <Label opacity="0.5" text="Username or ID" />
-                        <TextField fx:id="usernameField" />
-                     </children>
-                  </VBox>
-                  <VBox prefHeight="200.0" prefWidth="100.0" spacing="4.0">
-                     <children>
-                        <Label opacity="0.5" text="Password" />
-                        <PasswordField fx:id="passwordField" />
-                     </children>
-                  </VBox>
-               </children>
-            </VBox>
-            <Label text="ERROR : username or password are incorrect" textFill="RED" visible="false" />
-            <Button defaultButton="true" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="Log in" />
+            <Region VBox.vgrow="ALWAYS" />
+            <Label fx:id="versionLabel" styleClass="brand-version" text="Version 1.0.0" />
          </children>
-         <padding>
-            <Insets bottom="32.0" left="32.0" right="32.0" top="32.0" />
-         </padding>
       </VBox>
+
+      <!-- ===================== FORM COLUMN (right, fills remaining width) ===================== -->
+      <StackPane styleClass="form-column" HBox.hgrow="ALWAYS">
+         <children>
+
+            <!-- Form card: 360 wide, centred -->
+            <VBox fx:id="loginCard" styleClass="form-card" spacing="16.0"
+                  prefWidth="360.0" maxWidth="360.0" maxHeight="-Infinity">
+               <children>
+
+                  <Label fx:id="welcomeLabel" styleClass="form-heading" text="Welcome back" />
+                  <Label fx:id="welcomeSubtitleLabel" styleClass="form-subtitle"
+                         text="Sign in to continue to your workspace.">
+                     <VBox.margin>
+                        <Insets bottom="4.0" top="-10.0" />
+                     </VBox.margin>
+                  </Label>
+
+                  <!-- Form-level banner (invalid credentials / inactive account / database unreachable).
+                       Hidden by default. The controller switches the banner-error / banner-warning class. -->
+                  <HBox fx:id="errorBanner" styleClass="banner" visible="false" managed="false">
+                     <children>
+                        <StackPane minWidth="20.0" prefWidth="20.0" maxWidth="20.0"
+                                   minHeight="20.0" prefHeight="20.0" maxHeight="20.0">
+                           <children>
+                              <SVGPath styleClass="icon" scaleX="0.8333" scaleY="0.8333"
+                                       content="M12 21a9 9 0 1 0 0 -18 9 9 0 0 0 0 18zM12 8v5M12 16h0.01" />
+                           </children>
+                           <HBox.margin>
+                              <Insets top="1.0" />
+                           </HBox.margin>
+                        </StackPane>
+                        <TextFlow fx:id="bannerFlow" HBox.hgrow="ALWAYS">
+                           <children>
+                              <Text fx:id="bannerText" styleClass="banner-text" />
+                              <Hyperlink fx:id="retryLink" styleClass="banner-link" text="Retry" />
+                           </children>
+                        </TextFlow>
+                     </children>
+                  </HBox>
+
+                  <!-- Username -->
+                  <VBox spacing="6.0">
+                     <children>
+                        <Label fx:id="usernameLabel" styleClass="field-label" text="Username" />
+                        <HBox fx:id="usernameBox" styleClass="field-box">
+                           <children>
+                              <StackPane styleClass="icon-box"
+                                         minWidth="18.0" prefWidth="18.0" maxWidth="18.0"
+                                         minHeight="18.0" prefHeight="18.0" maxHeight="18.0">
+                                 <children>
+                                    <SVGPath styleClass="icon" scaleX="0.75" scaleY="0.75"
+                                             content="M20 21v-1a5 5 0 0 0 -5 -5H9a5 5 0 0 0 -5 5v1M12 11a4 4 0 1 0 0 -8 4 4 0 0 0 0 8z" />
+                                 </children>
+                              </StackPane>
+                              <TextField fx:id="usernameField" styleClass="field-input"
+                                         promptText="Enter your username"
+                                         maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+                           </children>
+                        </HBox>
+                        <HBox fx:id="usernameErrorBox" styleClass="field-error" visible="false" managed="false">
+                           <children>
+                              <StackPane minWidth="14.0" prefWidth="14.0" maxWidth="14.0"
+                                         minHeight="14.0" prefHeight="14.0" maxHeight="14.0">
+                                 <children>
+                                    <SVGPath styleClass="icon" scaleX="0.5833" scaleY="0.5833"
+                                             content="M12 21a9 9 0 1 0 0 -18 9 9 0 0 0 0 18zM12 8v5M12 16h0.01" />
+                                 </children>
+                              </StackPane>
+                              <Label fx:id="usernameErrorLabel" styleClass="field-error-text" text="Username is required" />
+                           </children>
+                        </HBox>
+                     </children>
+                  </VBox>
+
+                  <!-- Password (PasswordField and TextField share one slot; the controller swaps them) -->
+                  <VBox spacing="6.0">
+                     <children>
+                        <Label fx:id="passwordLabel" styleClass="field-label" text="Password" />
+                        <HBox fx:id="passwordBox" styleClass="field-box">
+                           <children>
+                              <StackPane styleClass="icon-box"
+                                         minWidth="18.0" prefWidth="18.0" maxWidth="18.0"
+                                         minHeight="18.0" prefHeight="18.0" maxHeight="18.0">
+                                 <children>
+                                    <SVGPath styleClass="icon" scaleX="0.75" scaleY="0.75"
+                                             content="M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3" />
+                                 </children>
+                              </StackPane>
+                              <StackPane HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                                 <children>
+                                    <PasswordField fx:id="passwordField" styleClass="field-input"
+                                                   promptText="Enter your password"
+                                                   maxWidth="Infinity" />
+                                    <TextField fx:id="passwordVisibleField" styleClass="field-input"
+                                               promptText="Enter your password"
+                                               maxWidth="Infinity" visible="false" managed="false" />
+                                 </children>
+                              </StackPane>
+                              <Button fx:id="toggleVisibilityButton" styleClass="eye-button" mnemonicParsing="false"
+                                      accessibleText="Show password"
+                                      minWidth="32.0" prefWidth="32.0" maxWidth="32.0"
+                                      minHeight="32.0" prefHeight="32.0" maxHeight="32.0">
+                                 <graphic>
+                                    <SVGPath fx:id="eyeIcon" styleClass="icon" scaleX="0.75" scaleY="0.75"
+                                             content="M2 12s4 -7 10 -7 10 7 10 7 -4 7 -10 7S2 12 2 12zM12 15a3 3 0 1 0 0 -6 3 3 0 0 0 0 6z" />
+                                 </graphic>
+                                 <HBox.margin>
+                                    <Insets right="-8.0" />
+                                 </HBox.margin>
+                              </Button>
+                           </children>
+                        </HBox>
+                        <HBox fx:id="passwordErrorBox" styleClass="field-error" visible="false" managed="false">
+                           <children>
+                              <StackPane minWidth="14.0" prefWidth="14.0" maxWidth="14.0"
+                                         minHeight="14.0" prefHeight="14.0" maxHeight="14.0">
+                                 <children>
+                                    <SVGPath styleClass="icon" scaleX="0.5833" scaleY="0.5833"
+                                             content="M12 21a9 9 0 1 0 0 -18 9 9 0 0 0 0 18zM12 8v5M12 16h0.01" />
+                                 </children>
+                              </StackPane>
+                              <Label fx:id="passwordErrorLabel" styleClass="field-error-text" text="Password is required" />
+                           </children>
+                        </HBox>
+                     </children>
+                  </VBox>
+
+                  <!-- Remember me -->
+                  <CheckBox fx:id="rememberMeCheckBox" styleClass="remember-me" mnemonicParsing="false"
+                            text="Remember me" />
+
+                  <!-- Sign in. The graphic slot shows the spinner (loading) or the check mark (success). -->
+                  <Button fx:id="signInButton" styleClass="primary-button" mnemonicParsing="false"
+                          defaultButton="true" contentDisplay="LEFT" text="Sign in"
+                          maxWidth="Infinity">
+                     <graphic>
+                        <StackPane fx:id="signInGraphic" visible="false" managed="false"
+                                   minWidth="14.0" prefWidth="14.0" maxWidth="14.0"
+                                   minHeight="14.0" prefHeight="14.0" maxHeight="14.0">
+                           <children>
+                              <Pane fx:id="spinner" visible="false" managed="false"
+                                    minWidth="14.0" prefWidth="14.0" maxWidth="14.0"
+                                    minHeight="14.0" prefHeight="14.0" maxHeight="14.0">
+                                 <children>
+                                    <Circle centerX="7.0" centerY="7.0" radius="6.0" styleClass="spinner-track" />
+                                    <Arc centerX="7.0" centerY="7.0" radiusX="6.0" radiusY="6.0"
+                                         startAngle="90.0" length="90.0" type="OPEN" styleClass="spinner-arc" />
+                                 </children>
+                              </Pane>
+                              <SVGPath fx:id="checkIcon" styleClass="check-icon" visible="false" managed="false"
+                                       scaleX="0.5833" scaleY="0.5833" content="M5 12l5 5 9 -10" />
+                           </children>
+                        </StackPane>
+                     </graphic>
+                  </Button>
+
+               </children>
+            </VBox>
+         </children>
+      </StackPane>
    </children>
-</StackPane>
+</HBox>

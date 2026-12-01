@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!-- Categories page. GUI only; set the controller in Scene Builder.
+     DB mapping: category (category_id, category_name).
+     PRODUCT COUNT = number of product rows whose product.category_id equals the category_id (calculated, not stored).
+     ACTIONS cells (built by the controller): two Buttons with styleClass "icon-button":
+        edit   = SVGPath styleClass "icon-gray" content "M4 20h4L19 9l-4-4L4 16z"
+        delete = SVGPath styleClass "icon-red"  content "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"
+     Sample rows (category_id | category_name | product count):
+        1 | Dairy         | 42
+        2 | Bakery        | 18
+        3 | Pantry        | 96
+        4 | Beverages     | 54
+        5 | Cleaning      | 31
+        6 | Snacks        | 67
+        7 | Frozen Foods  | 23
+        8 | Personal Care | 29
+-->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            stylesheets="@Dashboard.css, @pages.css"
+            styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
+
+    <!-- ============ SIDEBAR (shared) ============ -->
+    <left>
+        <fx:include fx:id="sidebar" source="Sidebar.fxml"/>
+    </left>
+
+    <!-- ============ MAIN AREA ============ -->
+    <center>
+        <BorderPane>
+            <top>
+                <fx:include fx:id="topbar" source="Topbar.fxml"/>
+            </top>
+
+            <center>
+                <ScrollPane styleClass="content-scroll" fitToWidth="true" hbarPolicy="NEVER">
+                    <VBox styleClass="content" spacing="16" minWidth="984" maxWidth="1560">
+                        <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+                        <!-- Page header + actions -->
+                        <HBox alignment="BOTTOM_LEFT">
+                            <VBox HBox.hgrow="ALWAYS" spacing="4">
+                                <Label styleClass="page-title" text="Categories"/>
+                                <Label fx:id="categoriesSubtitleLabel" styleClass="muted" text="Organize products into categories"/>
+                            </VBox>
+                            <HBox spacing="8">
+                                <Button fx:id="addCategoryButton" styleClass="btn-primary" text="Add Category">
+                                    <graphic><SVGPath styleClass="icon-white" content="M12 5v14M5 12h14"/></graphic></Button>
+                            </HBox>
+                        </HBox>
+
+                        <!-- Search + table -->
+                        <VBox styleClass="card-flush">
+                            <HBox styleClass="filter-bar" alignment="CENTER_LEFT" spacing="12">
+                                <HBox styleClass="search-box" alignment="CENTER_LEFT" spacing="8" prefWidth="340" maxWidth="340" prefHeight="40">
+                                    <SVGPath styleClass="icon-gray" content="M21 21l-5-5" scaleX="0.8" scaleY="0.8"/>
+                                    <TextField fx:id="categorySearchField" styleClass="search-field" promptText="Search by category name" HBox.hgrow="ALWAYS"/>
+                                </HBox>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="categoryCountLabel" styleClass="muted" text="8 categories"/>
+                            </HBox>
+
+                            <TableView fx:id="categoriesTable" styleClass="tx-table" fixedCellSize="44" prefHeight="482" minHeight="482">
+                                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                                <!-- Empty state: shown automatically when the table has no rows -->
+                                <placeholder>
+                                    <VBox fx:id="categoriesEmptyState" alignment="CENTER" spacing="8">
+                                        <StackPane styleClass="tile-gray" prefWidth="56" prefHeight="56" minWidth="56" minHeight="56" maxWidth="56" maxHeight="56">
+                                            <SVGPath styleClass="icon" content="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>
+                                        </StackPane>
+                                        <Label styleClass="row-title-bold" text="No categories found"/>
+                                        <Label styleClass="muted" text="Add a category or change your search."/>
+                                    </VBox>
+                                </placeholder>
+                                <columns>
+                                    <TableColumn fx:id="categoryIdCol" text="CATEGORY ID" sortable="false" prefWidth="140"/>
+                                    <TableColumn fx:id="categoryNameCol" text="CATEGORY NAME" sortable="false" prefWidth="420"/>
+                                    <TableColumn fx:id="productCountCol" text="PRODUCT COUNT" sortable="false" prefWidth="160" styleClass="col-right"/>
+                                    <TableColumn fx:id="actionsCol" text="" sortable="false" prefWidth="84"/>
+                                </columns>
+                            </TableView>
+
+                            <HBox styleClass="table-footer" alignment="CENTER_LEFT" spacing="8">
+                                <Label fx:id="pageInfoLabel" styleClass="muted" text="Showing 1–8 of 8 categories"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button fx:id="prevPageButton" styleClass="btn-secondary, btn-sm" text="Previous" disable="true"/>
+                                <Button fx:id="nextPageButton" styleClass="btn-secondary, btn-sm" text="Next" disable="true"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                </ScrollPane>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>

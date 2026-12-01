@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!-- Shared top bar. Set fx:controller (e.g. TopbarController). Change the title via #pageTitleLabel. -->
+<HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="16" prefHeight="64" minHeight="64" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@Dashboard.css">
+    <Button fx:id="toggleSidebarButton" styleClass="icon-button" prefWidth="36" prefHeight="36">
+        <graphic><SVGPath styleClass="icon-gray" content="M4 6h16M4 12h16M4 18h16"/></graphic></Button>
+    <Label fx:id="pageTitleLabel" styleClass="page-title-sm" text="Dashboard" prefWidth="150"/>
+    <HBox styleClass="search-box" alignment="CENTER_LEFT" spacing="8" prefWidth="360" maxWidth="360" prefHeight="40">
+        <SVGPath styleClass="icon-gray" content="M21 21l-5-5" scaleX="0.8" scaleY="0.8"/>
+        <TextField fx:id="globalSearchField" styleClass="search-field" promptText="Search products, invoices, customers" HBox.hgrow="ALWAYS"/>
+        <Label styleClass="kbd" text="Ctrl K"/>
+    </HBox>
+    <Region HBox.hgrow="ALWAYS"/>
+    <StackPane fx:id="bellPane" alignment="TOP_RIGHT">
+        <Button fx:id="notificationsButton" styleClass="icon-button" prefWidth="36" prefHeight="36">
+            <graphic><SVGPath styleClass="icon-gray" content="M6 16V11M18 11v5l2 2H4l2-2M10 21h4"/></graphic></Button>
+        <Label fx:id="notificationBadge" styleClass="bell-badge" text="7"/>
+    </StackPane>
+    <Separator orientation="VERTICAL" prefHeight="28"/>
+    <Label styleClass="avatar-light" text="SA"/>
+</HBox>

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.collections.FXCollections?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!-- Products page. GUI only; set the controller in Scene Builder.
+     DB mapping: product (barcode, product_name, cost_price, selling_price, quantity_in_stock, reorder_level)
+                 + category.category_name via product.category_id + unit.unit_name via product.unit_id.
+     STATUS column is derived from existing fields only (same rule as the Dashboard alerts):
+        quantity_in_stock = 0                     -> "Out of stock"  (badge-red)
+        quantity_in_stock <= reorder_level        -> "Low stock"     (badge-amber)
+        otherwise                                 -> "In stock"      (badge-green)
+     ACTIONS cells (built by the controller): two Buttons with styleClass "icon-button":
+        edit   = SVGPath styleClass "icon-gray" content "M4 20h4L19 9l-4-4L4 16z"
+        delete = SVGPath styleClass "icon-red"  content "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"
+     Sample rows (barcode | product_name | category | unit | cost | selling | in stock | reorder):
+        6221000100012 | Fresh Milk 1L      | Dairy  | Bottle | 28.00 | 32.00 |   3 | 12
+        6221000100029 | White Bread        | Bakery | Pack   | 11.00 | 15.00 | 140 | 30
+        6221000100036 | Eggs (30 tray)     | Dairy  | Tray   | 52.00 | 60.00 |   0 | 10
+        6221000100043 | Cooking Oil 1.5L   | Pantry | Bottle | 68.00 | 75.00 |   5 | 15
+        6221000100050 | Sugar 1kg          | Pantry | Pack   | 36.00 | 40.00 |  96 | 25
+        6221000100067 | Tea Bags 100       | Pantry | Box    | 38.00 | 45.00 |   4 | 10
+        6221000100074 | Yogurt Plain 200g  | Dairy  | Cup    |  7.50 | 10.00 |   0 | 12
+        6221000100081 | Olive Oil 500ml    | Pantry | Bottle | 120.00| 145.00|  22 | 8
+-->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            stylesheets="@Dashboard.css, @pages.css"
+            styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
+
+    <!-- ============ SIDEBAR (shared) ============ -->
+    <left>
+        <fx:include fx:id="sidebar" source="Sidebar.fxml"/>
+    </left>
+
+    <!-- ============ MAIN AREA ============ -->
+    <center>
+        <BorderPane>
+            <top>
+                <fx:include fx:id="topbar" source="Topbar.fxml"/>
+            </top>
+
+            <center>
+                <ScrollPane styleClass="content-scroll" fitToWidth="true" hbarPolicy="NEVER">
+                    <VBox styleClass="content" spacing="16" minWidth="984" maxWidth="1560">
+                        <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+                        <!-- Page header + actions -->
+                        <HBox alignment="BOTTOM_LEFT">
+                            <VBox HBox.hgrow="ALWAYS" spacing="4">
+                                <Label styleClass="page-title" text="Products"/>
+                                <Label fx:id="productsSubtitleLabel" styleClass="muted" text="Manage the product catalog, prices and stock levels"/>
+                            </VBox>
+                            <HBox spacing="8">
+                                <Button fx:id="manageCategoriesButton" styleClass="btn-secondary" text="Categories">
+                                    <graphic><SVGPath styleClass="icon-dark" content="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></graphic></Button>
+                                <Button fx:id="manageUnitsButton" styleClass="btn-secondary" text="Units">
+                                    <graphic><SVGPath styleClass="icon-dark" content="M4 18h16M4 18V8M8 18v-4M12 18V8M16 18v-4M20 18V8"/></graphic></Button>
+                                <Button fx:id="addProductButton" styleClass="btn-primary" text="Add Product">
+                                    <graphic><SVGPath styleClass="icon-white" content="M12 5v14M5 12h14"/></graphic></Button>
+                            </HBox>
+                        </HBox>
+
+                        <!-- Filters + table -->
+                        <VBox styleClass="card-flush">
+                            <HBox styleClass="filter-bar" alignment="CENTER_LEFT" spacing="12">
+                                <HBox styleClass="search-box" alignment="CENTER_LEFT" spacing="8" prefWidth="340" maxWidth="340" prefHeight="40">
+                                    <SVGPath styleClass="icon-gray" content="M21 21l-5-5" scaleX="0.8" scaleY="0.8"/>
+                                    <TextField fx:id="productSearchField" styleClass="search-field" promptText="Search by product name or barcode" HBox.hgrow="ALWAYS"/>
+                                </HBox>
+                                <ComboBox fx:id="categoryFilterCombo" styleClass="form-combo" promptText="All categories" prefWidth="190"/>
+                                <ComboBox fx:id="stockFilterCombo" styleClass="form-combo" promptText="All stock levels" prefWidth="190"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="productCountLabel" styleClass="muted" text="486 products"/>
+                            </HBox>
+
+                            <TableView fx:id="productsTable" styleClass="tx-table" fixedCellSize="44" prefHeight="482" minHeight="482">
+                                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                                <placeholder><VBox alignment="CENTER" spacing="6"><Label styleClass="row-title-bold" text="No products found"/><Label styleClass="muted" text="Add a product or change your search."/></VBox></placeholder>
+                                <columns>
+                                    <TableColumn fx:id="barcodeCol" text="BARCODE" sortable="false" prefWidth="130"/>
+                                    <TableColumn fx:id="productNameCol" text="PRODUCT" sortable="false" prefWidth="210"/>
+                                    <TableColumn fx:id="categoryCol" text="CATEGORY" sortable="false" prefWidth="100"/>
+                                    <TableColumn fx:id="unitCol" text="UNIT" sortable="false" prefWidth="80"/>
+                                    <TableColumn fx:id="costPriceCol" text="COST PRICE" sortable="false" prefWidth="100" styleClass="col-right"/>
+                                    <TableColumn fx:id="sellingPriceCol" text="SELLING PRICE" sortable="false" prefWidth="110" styleClass="col-right"/>
+                                    <TableColumn fx:id="quantityCol" text="IN STOCK" sortable="false" prefWidth="80" styleClass="col-right"/>
+                                    <TableColumn fx:id="reorderLevelCol" text="REORDER LEVEL" sortable="false" prefWidth="110" styleClass="col-right"/>
+                                    <TableColumn fx:id="stockStatusCol" text="STATUS" sortable="false" prefWidth="110"/>
+                                    <TableColumn fx:id="actionsCol" text="" sortable="false" prefWidth="84"/>
+                                </columns>
+                            </TableView>
+
+                            <HBox styleClass="table-footer" alignment="CENTER_LEFT" spacing="8">
+                                <Label fx:id="pageInfoLabel" styleClass="muted" text="Showing 1–10 of 486 products"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button fx:id="prevPageButton" styleClass="btn-secondary, btn-sm" text="Previous" disable="true"/>
+                                <Button fx:id="nextPageButton" styleClass="btn-secondary, btn-sm" text="Next"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                </ScrollPane>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>

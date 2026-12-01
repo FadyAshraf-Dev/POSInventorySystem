@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!-- Units page. GUI only; set the controller in Scene Builder.
+     DB mapping: unit (unit_id, unit_name).
+     PRODUCT COUNT = number of product rows whose product.unit_id equals the unit_id (calculated, not stored).
+     ACTIONS cells (built by the controller): two Buttons with styleClass "icon-button":
+        edit   = SVGPath styleClass "icon-gray" content "M4 20h4L19 9l-4-4L4 16z"
+        delete = SVGPath styleClass "icon-red"  content "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"
+     Sample rows (unit_id | unit_name | product count):
+        1 | Piece  | 88
+        2 | Bottle | 74
+        3 | Pack   | 112
+        4 | Box    | 46
+        5 | Tray   | 12
+        6 | Cup    | 19
+        7 | Bag    | 27
+        8 | Can    | 38
+-->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            stylesheets="@Dashboard.css, @Pages.css"
+            styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
+
+    <!-- ============ SIDEBAR (shared) ============ -->
+    <left>
+        <fx:include fx:id="sidebar" source="Sidebar.fxml"/>
+    </left>
+
+    <!-- ============ MAIN AREA ============ -->
+    <center>
+        <BorderPane>
+            <top>
+                <fx:include fx:id="topbar" source="Topbar.fxml"/>
+            </top>
+
+            <center>
+                <ScrollPane styleClass="content-scroll" fitToWidth="true" hbarPolicy="NEVER">
+                    <VBox styleClass="content" spacing="16" minWidth="984" maxWidth="1560">
+                        <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+                        <!-- Page header + actions -->
+                        <HBox alignment="BOTTOM_LEFT">
+                            <VBox HBox.hgrow="ALWAYS" spacing="4">
+                                <Label styleClass="page-title" text="Units"/>
+                                <Label fx:id="unitsSubtitleLabel" styleClass="muted" text="Manage the units of measure used by products"/>
+                            </VBox>
+                            <HBox spacing="8">
+                                <Button fx:id="addUnitButton" styleClass="btn-primary" text="Add Unit">
+                                    <graphic><SVGPath styleClass="icon-white" content="M12 5v14M5 12h14"/></graphic></Button>
+                            </HBox>
+                        </HBox>
+
+                        <!-- Search + table -->
+                        <VBox styleClass="card-flush">
+                            <HBox styleClass="filter-bar" alignment="CENTER_LEFT" spacing="12">
+                                <HBox styleClass="search-box" alignment="CENTER_LEFT" spacing="8" prefWidth="340" maxWidth="340" prefHeight="40">
+                                    <SVGPath styleClass="icon-gray" content="M21 21l-5-5" scaleX="0.8" scaleY="0.8"/>
+                                    <TextField fx:id="unitSearchField" styleClass="search-field" promptText="Search by unit name" HBox.hgrow="ALWAYS"/>
+                                </HBox>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="unitCountLabel" styleClass="muted" text="8 units"/>
+                            </HBox>
+
+                            <TableView fx:id="unitsTable" styleClass="tx-table" fixedCellSize="44" prefHeight="482" minHeight="482">
+                                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                                <!-- Empty state: shown automatically when the table has no rows -->
+                                <placeholder>
+                                    <VBox fx:id="unitsEmptyState" alignment="CENTER" spacing="8">
+                                        <StackPane styleClass="tile-gray" prefWidth="56" prefHeight="56" minWidth="56" minHeight="56" maxWidth="56" maxHeight="56">
+                                            <SVGPath styleClass="icon" content="M4 18h16M4 18V8M8 18v-4M12 18V8M16 18v-4M20 18V8"/>
+                                        </StackPane>
+                                        <Label styleClass="row-title-bold" text="No units found"/>
+                                        <Label styleClass="muted" text="Add a unit or change your search."/>
+                                    </VBox>
+                                </placeholder>
+                                <columns>
+                                    <TableColumn fx:id="unitIdCol" text="UNIT ID" sortable="false" prefWidth="140"/>
+                                    <TableColumn fx:id="unitNameCol" text="UNIT NAME" sortable="false" prefWidth="420"/>
+                                    <TableColumn fx:id="productCountCol" text="PRODUCT COUNT" sortable="false" prefWidth="160" styleClass="col-right"/>
+                                    <TableColumn fx:id="actionsCol" text="" sortable="false" prefWidth="84"/>
+                                </columns>
+                            </TableView>
+
+                            <HBox styleClass="table-footer" alignment="CENTER_LEFT" spacing="8">
+                                <Label fx:id="pageInfoLabel" styleClass="muted" text="Showing 1–8 of 8 units"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button fx:id="prevPageButton" styleClass="btn-secondary, btn-sm" text="Previous" disable="true"/>
+                                <Button fx:id="nextPageButton" styleClass="btn-secondary, btn-sm" text="Next" disable="true"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                </ScrollPane>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>

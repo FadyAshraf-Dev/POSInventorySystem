@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.LineChart?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!-- Admin Dashboard: GUI only. Controller is NOT set here; set it in Scene Builder
+     (Controller panel) or add fx:controller="your.package.DashboardController" -->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            stylesheets="@Dashboard.css"
+            styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
+
+    <!-- ============ SIDEBAR ============ -->
+    <left>
+        <fx:include fx:id="sidebar" source="Sidebar.fxml"/>
+    </left>
+
+    <!-- ============ MAIN AREA ============ -->
+    <center>
+        <BorderPane>
+            <!-- Top bar -->
+            <top>
+                <fx:include fx:id="topbar" source="Topbar.fxml"/>
+            </top>
+
+            <!-- Scrollable content -->
+            <center>
+                <ScrollPane styleClass="content-scroll" fitToWidth="true" hbarPolicy="NEVER">
+                    <VBox styleClass="content" spacing="16" minWidth="984" maxWidth="1560">
+                        <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+                        <!-- Page header + quick actions -->
+                        <HBox alignment="BOTTOM_LEFT">
+                            <VBox HBox.hgrow="ALWAYS" spacing="4">
+                                <Label fx:id="greetingLabel" styleClass="page-title" text="Good morning, Sara"/>
+                                <Label fx:id="updatedLabel" styleClass="muted" text="November 2026 · Updated 11:42 AM"/>
+                            </VBox>
+                            <HBox spacing="8">
+                                <Button fx:id="addProductButton" styleClass="btn-primary" text="Add Product">
+                                    <graphic><SVGPath styleClass="icon-white" content="M12 5v14M5 12h14"/></graphic></Button>
+                                <Button fx:id="newPurchaseButton" styleClass="btn-secondary" text="New Purchase">
+                                    <graphic><SVGPath styleClass="icon-dark" content="M2 6h11v10H2zM13 9h5l3 3v4h-8M6 19h.01M17 19h.01"/></graphic></Button>
+                                <Button fx:id="salesHistoryButton" styleClass="btn-secondary" text="Sales History">
+                                    <graphic><SVGPath styleClass="icon-dark" content="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></graphic></Button>
+                                <Button fx:id="reportsButton" styleClass="btn-secondary" text="Reports">
+                                    <graphic><SVGPath styleClass="icon-dark" content="M5 20V10M12 20V4M19 20v-7"/></graphic></Button>
+                            </HBox>
+                        </HBox>
+
+                        <!-- KPI cards: 4 equal columns -->
+                        <GridPane hgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="25"/><ColumnConstraints percentWidth="25"/>
+                                <ColumnConstraints percentWidth="25"/><ColumnConstraints percentWidth="25"/>
+                            </columnConstraints>
+                            <HBox styleClass="card" GridPane.columnIndex="0">
+                                <VBox HBox.hgrow="ALWAYS" spacing="6">
+                                    <Label styleClass="caption" text="TOTAL SALES"/>
+                                    <HBox alignment="BOTTOM_LEFT" spacing="6"><Label styleClass="kpi-unit" text="EGP"/><Label fx:id="totalSalesValue" styleClass="kpi-value" text="482,650"/></HBox>
+                                    <HBox alignment="CENTER_LEFT" spacing="6"><Label fx:id="totalSalesDelta" styleClass="delta-up" text="▲ 12.4%"/><Label styleClass="muted" text="vs last month"/></HBox>
+                                </VBox>
+                                <StackPane styleClass="tile-blue" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M3 17l6-6 4 4 8-8M15 7h6v6"/></StackPane>
+                            </HBox>
+                            <HBox styleClass="card" GridPane.columnIndex="1">
+                                <VBox HBox.hgrow="ALWAYS" spacing="6">
+                                    <Label styleClass="caption" text="NET REVENUE"/>
+                                    <HBox alignment="BOTTOM_LEFT" spacing="6"><Label fx:id="netRevenueValue" styleClass="kpi-value" text="471,360"/></HBox>
+                                    <HBox alignment="CENTER_LEFT" spacing="6"><Label fx:id="netRevenueDelta" styleClass="delta-up" text="▲ 12.1%"/><Label styleClass="muted" text="vs last month"/></HBox>
+                                </VBox>
+                                <StackPane styleClass="tile-green" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M2 6h20v12H2z"/></StackPane>
+                            </HBox>
+                            <HBox styleClass="card" GridPane.columnIndex="2">
+                                <VBox HBox.hgrow="ALWAYS" spacing="6">
+                                    <Label styleClass="caption" text="TOTAL ORDERS"/>
+                                    <HBox alignment="BOTTOM_LEFT" spacing="6"><Label fx:id="totalOrdersValue" styleClass="kpi-value" text="1,642"/></HBox>
+                                    <HBox alignment="CENTER_LEFT" spacing="6"><Label fx:id="totalOrdersDelta" styleClass="delta-down" text="▼ 2.3%"/><Label styleClass="muted" text="vs last month"/></HBox>
+                                </VBox>
+                                <StackPane styleClass="tile-indigo" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></StackPane>
+                            </HBox>
+                            <HBox styleClass="card" GridPane.columnIndex="3">
+                                <VBox HBox.hgrow="ALWAYS" spacing="6">
+                                    <Label styleClass="caption" text="TOTAL PRODUCTS"/>
+                                    <HBox alignment="BOTTOM_LEFT" spacing="6"><Label fx:id="totalProductsValue" styleClass="kpi-value" text="486"/></HBox>
+                                    <HBox alignment="CENTER_LEFT" spacing="6"><Label fx:id="totalProductsDelta" styleClass="delta-up" text="▲ 2.5%"/><Label styleClass="muted" text="vs last month"/></HBox>
+                                </VBox>
+                                <StackPane styleClass="tile-gray" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></StackPane>
+                            </HBox>
+                        </GridPane>
+
+                        <!-- Sales chart (2) + Inventory alerts (1) -->
+                        <GridPane hgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="66.67"/><ColumnConstraints percentWidth="33.33"/>
+                            </columnConstraints>
+                            <rowConstraints><RowConstraints vgrow="ALWAYS"/></rowConstraints>
+
+                            <VBox styleClass="card" spacing="8" GridPane.columnIndex="0" maxHeight="Infinity">
+                                <HBox alignment="CENTER_LEFT">
+                                    <Label styleClass="card-title" text="Sales performance" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                    <HBox spacing="4">
+                                        <ToggleButton fx:id="dailyChip" styleClass="chip" text="Daily" selected="true"/>
+                                        <ToggleButton fx:id="weeklyChip" styleClass="chip" text="Weekly"/>
+                                        <ToggleButton fx:id="monthlyChip" styleClass="chip" text="Monthly"/>
+                                    </HBox>
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT" spacing="8">
+                                    <Label fx:id="dateRangeLabel" styleClass="range-label" text="17 Nov – 30 Nov 2026"/>
+                                    <Label fx:id="rangeHintLabel" styleClass="muted" text="· Last 14 days"/>
+                                    <Region HBox.hgrow="ALWAYS"/>
+                                    <Label fx:id="periodTotalLabel" styleClass="range-label" text="EGP 255,700"/>
+                                    <Label fx:id="periodDeltaLabel" styleClass="delta-up" text="▲ 12.4%"/>
+                                </HBox>
+                                <HBox spacing="16">
+                                    <HBox spacing="6" alignment="CENTER_LEFT"><Region styleClass="legend-current"/><Label fx:id="legendCurrentLabel" styleClass="legend-text" text="Current · 17 – 30 Nov"/></HBox>
+                                    <HBox spacing="6" alignment="CENTER_LEFT"><Region styleClass="legend-previous"/><Label fx:id="legendPreviousLabel" styleClass="legend-text" text="Previous · 3 – 16 Nov"/></HBox>
+                                </HBox>
+                                <LineChart fx:id="salesChart" styleClass="sales-chart" legendVisible="false" animated="false"
+                                           createSymbols="false" prefHeight="240" minHeight="240" VBox.vgrow="ALWAYS">
+                                    <xAxis><CategoryAxis fx:id="salesXAxis" side="BOTTOM"/></xAxis>
+                                    <yAxis><NumberAxis fx:id="salesYAxis" side="LEFT"/></yAxis>
+                                </LineChart>
+                            </VBox>
+
+                            <VBox styleClass="card" spacing="8" GridPane.columnIndex="1" maxHeight="Infinity">
+                                <HBox alignment="CENTER_LEFT" spacing="6">
+                                    <Label styleClass="card-title" text="Inventory alerts" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                    <Label fx:id="outCountBadge" styleClass="badge-red" text="2 out"/>
+                                    <Label fx:id="lowCountBadge" styleClass="badge-amber" text="5 low"/>
+                                </HBox>
+                                <VBox fx:id="alertsList" spacing="4">
+                                    <HBox styleClass="alert-row-out" alignment="CENTER_LEFT" spacing="12">
+                                        <StackPane styleClass="tile-red-solid" prefWidth="32" prefHeight="32" minWidth="32"><SVGPath styleClass="icon-white" content="M5.6 5.6l12.8 12.8"/></StackPane>
+                                        <VBox HBox.hgrow="ALWAYS" spacing="2"><Label styleClass="row-title-bold" text="Eggs (30 tray)"/><Label styleClass="text-red" text="0 in stock · Min 10"/></VBox>
+                                        <Label styleClass="badge-red" text="Out of stock"/>
+                                    </HBox>
+                                    <HBox styleClass="alert-row-out" alignment="CENTER_LEFT" spacing="12">
+                                        <StackPane styleClass="tile-red-solid" prefWidth="32" prefHeight="32" minWidth="32"><SVGPath styleClass="icon-white" content="M5.6 5.6l12.8 12.8"/></StackPane>
+                                        <VBox HBox.hgrow="ALWAYS" spacing="2"><Label styleClass="row-title-bold" text="Yogurt Plain 200g"/><Label styleClass="text-red" text="0 in stock · Min 12"/></VBox>
+                                        <Label styleClass="badge-red" text="Out of stock"/>
+                                    </HBox>
+                                    <HBox styleClass="alert-row" alignment="CENTER_LEFT" spacing="12">
+                                        <StackPane styleClass="tile-amber" prefWidth="32" prefHeight="32" minWidth="32"><SVGPath styleClass="icon" content="M12 3l10 18H2zM12 10v5M12 18h.01" scaleX="0.7" scaleY="0.7"/></StackPane>
+                                        <VBox HBox.hgrow="ALWAYS" spacing="2"><Label styleClass="row-title" text="Fresh Milk 1L"/><Label styleClass="muted" text="3 in stock · Min 12"/><ProgressBar styleClass="pb-amber" progress="0.25" maxWidth="Infinity"/></VBox>
+                                        <Label styleClass="badge-amber" text="Low stock"/>
+                                    </HBox>
+                                    <HBox styleClass="alert-row" alignment="CENTER_LEFT" spacing="12">
+                                        <StackPane styleClass="tile-amber" prefWidth="32" prefHeight="32" minWidth="32"><SVGPath styleClass="icon" content="M12 3l10 18H2zM12 10v5M12 18h.01" scaleX="0.7" scaleY="0.7"/></StackPane>
+                                        <VBox HBox.hgrow="ALWAYS" spacing="2"><Label styleClass="row-title" text="Cooking Oil 1.5L"/><Label styleClass="muted" text="5 in stock · Min 15"/><ProgressBar styleClass="pb-amber" progress="0.33" maxWidth="Infinity"/></VBox>
+                                        <Label styleClass="badge-amber" text="Low stock"/>
+                                    </HBox>
+                                    <HBox styleClass="alert-row" alignment="CENTER_LEFT" spacing="12">
+                                        <StackPane styleClass="tile-amber" prefWidth="32" prefHeight="32" minWidth="32"><SVGPath styleClass="icon" content="M12 3l10 18H2zM12 10v5M12 18h.01" scaleX="0.7" scaleY="0.7"/></StackPane>
+                                        <VBox HBox.hgrow="ALWAYS" spacing="2"><Label styleClass="row-title" text="Tea Bags 100"/><Label styleClass="muted" text="4 in stock · Min 10"/><ProgressBar styleClass="pb-amber" progress="0.40" maxWidth="Infinity"/></VBox>
+                                        <Label styleClass="badge-amber" text="Low stock"/>
+                                    </HBox>
+                                </VBox>
+                                <!-- Empty state (hide the list and show this when nothing is low) -->
+                                <VBox fx:id="alertsEmptyState" alignment="CENTER" spacing="8" visible="false" managed="false" prefHeight="220">
+                                    <StackPane styleClass="tile-green-round" prefWidth="56" prefHeight="56" maxWidth="56" maxHeight="56"><SVGPath styleClass="icon" content="M5 12l5 5 9-10"/></StackPane>
+                                    <Label styleClass="row-title-bold" text="All stock levels are healthy"/>
+                                    <Label styleClass="muted" text="No product is at or below its minimum."/>
+                                </VBox>
+                                <Button fx:id="viewAllAlertsButton" styleClass="btn-ghost" text="View all 7 items →"/>
+                            </VBox>
+                        </GridPane>
+
+                        <!-- Recent transactions -->
+                        <VBox styleClass="card-flush">
+                            <HBox alignment="CENTER_LEFT" styleClass="card-head">
+                                <Label styleClass="card-title" text="Recent transactions" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                <Button fx:id="viewAllTransactionsButton" styleClass="btn-ghost" text="View all →"/>
+                            </HBox>
+                            <TableView fx:id="transactionsTable" styleClass="tx-table" fixedCellSize="44" prefHeight="246" minHeight="246">
+                                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                                <placeholder><VBox alignment="CENTER" spacing="6"><Label styleClass="row-title-bold" text="No transactions yet"/><Label styleClass="muted" text="Completed sales will appear here."/></VBox></placeholder>
+                                <columns>
+                                    <TableColumn fx:id="invoiceCol" text="INVOICE" sortable="false"/>
+                                    <TableColumn fx:id="cashierCol" text="CASHIER" sortable="false"/>
+                                    <TableColumn fx:id="dateCol" text="DATE" sortable="false"/>
+                                    <TableColumn fx:id="paymentCol" text="PAYMENT" sortable="false"/>
+                                    <TableColumn fx:id="statusCol" text="STATUS" sortable="false"/>
+                                    <TableColumn fx:id="totalCol" text="TOTAL" sortable="false" styleClass="col-right"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
+
+                        <!-- Top selling (1) + Recent activity (1) -->
+                        <GridPane hgap="16">
+                            <columnConstraints><ColumnConstraints percentWidth="50"/><ColumnConstraints percentWidth="50"/></columnConstraints>
+                            <rowConstraints><RowConstraints vgrow="ALWAYS"/></rowConstraints>
+
+                            <VBox styleClass="card" GridPane.columnIndex="0" maxHeight="Infinity">
+                                <HBox alignment="CENTER_LEFT"><Label styleClass="card-title" text="Top selling products" HBox.hgrow="ALWAYS" maxWidth="Infinity"/><Label styleClass="muted" text="This month · by quantity"/></HBox>
+                                <VBox fx:id="topSellingList">
+                                    <HBox styleClass="list-row" alignment="CENTER_LEFT" spacing="12"><Label styleClass="rank" text="1"/><VBox HBox.hgrow="ALWAYS"><Label styleClass="row-title" text="Fresh Milk 1L"/><Label styleClass="muted" text="Dairy · EGP 12,360"/></VBox><ProgressBar styleClass="pb-blue" progress="1.0" prefWidth="110"/><Label styleClass="units" text="412 units"/></HBox>
+                                    <HBox styleClass="list-row" alignment="CENTER_LEFT" spacing="12"><Label styleClass="rank" text="2"/><VBox HBox.hgrow="ALWAYS"><Label styleClass="row-title" text="White Bread"/><Label styleClass="muted" text="Bakery · EGP 5,520"/></VBox><ProgressBar styleClass="pb-blue" progress="0.89" prefWidth="110"/><Label styleClass="units" text="368 units"/></HBox>
+                                    <HBox styleClass="list-row" alignment="CENTER_LEFT" spacing="12"><Label styleClass="rank" text="3"/><VBox HBox.hgrow="ALWAYS"><Label styleClass="row-title" text="Eggs (30 tray)"/><Label styleClass="muted" text="Dairy · EGP 18,060"/></VBox><ProgressBar styleClass="pb-blue" progress="0.73" prefWidth="110"/><Label styleClass="units" text="301 units"/></HBox>
+                                    <HBox styleClass="list-row" alignment="CENTER_LEFT" spacing="12"><Label styleClass="rank" text="4"/><VBox HBox.hgrow="ALWAYS"><Label styleClass="row-title" text="Cooking Oil 1.5L"/><Label styleClass="muted" text="Pantry · EGP 19,125"/></VBox><ProgressBar styleClass="pb-blue" progress="0.62" prefWidth="110"/><Label styleClass="units" text="255 units"/></HBox>
+                                    <HBox styleClass="list-row" alignment="CENTER_LEFT" spacing="12"><Label styleClass="rank" text="5"/><VBox HBox.hgrow="ALWAYS"><Label styleClass="row-title" text="Sugar 1kg"/><Label styleClass="muted" text="Pantry · EGP 8,560"/></VBox><ProgressBar styleClass="pb-blue" progress="0.52" prefWidth="110"/><Label styleClass="units" text="214 units"/></HBox>
+                                </VBox>
+                            </VBox>
+
+                            <VBox styleClass="card" GridPane.columnIndex="1" maxHeight="Infinity">
+                                <HBox alignment="CENTER_LEFT"><Label styleClass="card-title" text="Recent activity"/></HBox>
+                                <VBox fx:id="recentActivityList">
+                                    <HBox styleClass="list-row-tall" alignment="CENTER_LEFT" spacing="12"><StackPane styleClass="tile-blue" prefWidth="32" prefHeight="32" minWidth="32" maxHeight="32"><SVGPath styleClass="icon" content="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" scaleX="0.75" scaleY="0.75"/></StackPane><Label styleClass="activity-text" text="INV-20261130-0042 completed by Omar Hassan · EGP 1,250.00" wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity"/><Label styleClass="muted" text="2 min ago"/></HBox>
+                                    <HBox styleClass="list-row-tall" alignment="CENTER_LEFT" spacing="12"><StackPane styleClass="tile-indigo" prefWidth="32" prefHeight="32" minWidth="32" maxHeight="32"><SVGPath styleClass="icon" content="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" scaleX="0.75" scaleY="0.75"/></StackPane><Label styleClass="activity-text" text="Return RET-20261130-0003 on INV-20261129-0031 · EGP 180.00" wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity"/><Label styleClass="muted" text="25 min ago"/></HBox>
+                                    <HBox styleClass="list-row-tall" alignment="CENTER_LEFT" spacing="12"><StackPane styleClass="tile-amber" prefWidth="32" prefHeight="32" minWidth="32" maxHeight="32"><SVGPath styleClass="icon" content="M4 20h4L19 9l-4-4L4 16z" scaleX="0.75" scaleY="0.75"/></StackPane><Label styleClass="activity-text" text="Stock adjusted: Eggs (30 tray) −2 · Damaged · Sara Ali" wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity"/><Label styleClass="muted" text="1 h ago"/></HBox>
+                                    <HBox styleClass="list-row-tall" alignment="CENTER_LEFT" spacing="12"><StackPane styleClass="tile-green" prefWidth="32" prefHeight="32" minWidth="32" maxHeight="32"><SVGPath styleClass="icon" content="M2 6h11v10H2zM13 9h5l3 3v4h-8M6 19h.01M17 19h.01" scaleX="0.75" scaleY="0.75"/></StackPane><Label styleClass="activity-text" text="Purchase PO-1087 from Al Nour Supplies · EGP 14,800.00" wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity"/><Label styleClass="muted" text="2 h ago"/></HBox>
+                                    <HBox styleClass="list-row-tall" alignment="CENTER_LEFT" spacing="12"><StackPane styleClass="tile-blue" prefWidth="32" prefHeight="32" minWidth="32" maxHeight="32"><SVGPath styleClass="icon" content="M12 5v14M5 12h14" scaleX="0.75" scaleY="0.75"/></StackPane><Label styleClass="activity-text" text="New product added: Olive Oil 500ml · Sara Ali" wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity"/><Label styleClass="muted" text="3 h ago"/></HBox>
+                                </VBox>
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+                </ScrollPane>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>
