@@ -1,132 +1,147 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TableColumn?>
-<?import javafx.scene.control.TableView?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.text.Font?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
 
-<AnchorPane prefHeight="600.0" prefWidth="950.0" style="-fx-background-color: #FFFFFF;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
-   <children>
+<!-- Cashier Selling page. GUI only; set the controller in Scene Builder.
+     Restyled to match the other pages (shared Sidebar/Topbar, Dashboard.css + pages.css).
+     All fx:id values are unchanged from the previous version, so an existing controller keeps working.
+     Navigation: use the shared sidebar buttons (navPos = Selling, navReturns = Refunds, logoutButton = Logout);
+     the controller can hide the admin-only items for cashiers.
+     DB mapping: CURRENT ORDER = cart lines (product_id, product_name, unit_price, quantity, line_total)
+                 PRODUCTS       = product (product_name, selling_price)
+                 SALES LIST     = sale (sale_id, sale_date, total) + user.full_name -->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            stylesheets="@Dashboard.css, @pages.css"
+            styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
 
-      <!-- Bottom-Left Logout Button -->
-      <Button fx:id="btnLogout" layoutX="14.0" layoutY="552.0" mnemonicParsing="false" style="-fx-background-color: transparent; -fx-text-fill: #E2A416; -fx-font-weight: bold; -fx-cursor: hand;" text="Logout" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0">
-         <font>
-            <Font name="System Bold" size="18.0" />
-         </font>
-      </Button>
+    <!-- ============ SIDEBAR (shared) ============ -->
+    <left>
+        <fx:include fx:id="sidebar" source="Sidebar.fxml"/>
+    </left>
 
-      <!-- Main Golden Content Panel -->
-      <AnchorPane layoutX="115.0" layoutY="32.0" prefHeight="552.0" prefWidth="818.0" style="-fx-background-color: #E2A416;" AnchorPane.bottomAnchor="16.0" AnchorPane.leftAnchor="115.0" AnchorPane.rightAnchor="17.0" AnchorPane.topAnchor="32.0">
-         <children>
-            <!-- Header Bar -->
-            <Label fx:id="lblSellerName" layoutX="20.0" layoutY="14.0" text="Cashier_Name" textFill="WHITE" AnchorPane.leftAnchor="20.0" AnchorPane.topAnchor="14.0">
-               <font>
-                  <Font name="Georgia Bold" size="15.0" />
-               </font>
-            </Label>
-            <Label alignment="CENTER" layoutX="343.0" layoutY="10.0" text="Selling" textFill="WHITE" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="10.0">
-               <font>
-                  <Font name="Georgia Bold" size="22.0" />
-               </font>
-            </Label>
+    <!-- ============ MAIN AREA ============ -->
+    <center>
+        <BorderPane>
+            <top>
+                <fx:include fx:id="topbar" source="Topbar.fxml"/>
+            </top>
 
-            <!-- Left Product Input Form -->
-            <Label layoutX="20.0" layoutY="64.0" text="Name" textFill="WHITE" AnchorPane.leftAnchor="20.0" AnchorPane.topAnchor="64.0">
-               <font>
-                  <Font name="Georgia Bold" size="14.0" />
-               </font>
-            </Label>
-            <TextField fx:id="txtProdName" layoutX="100.0" layoutY="57.0" prefHeight="30.0" prefWidth="175.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 15; -fx-border-radius: 15; -fx-padding: 4 12 4 12; -fx-font-weight: bold;" AnchorPane.leftAnchor="100.0" AnchorPane.topAnchor="57.0" />
+            <center>
+                <ScrollPane styleClass="content-scroll" fitToWidth="true" hbarPolicy="NEVER">
+                    <VBox styleClass="content" spacing="16" minWidth="984" maxWidth="1560">
+                        <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
 
-            <Label layoutX="20.0" layoutY="105.0" text="Price" textFill="WHITE" AnchorPane.leftAnchor="20.0" AnchorPane.topAnchor="105.0">
-               <font>
-                  <Font name="Georgia Bold" size="14.0" />
-               </font>
-            </Label>
-            <TextField fx:id="txtProdPrice" layoutX="100.0" layoutY="98.0" prefHeight="30.0" prefWidth="175.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 15; -fx-border-radius: 15; -fx-padding: 4 12 4 12; -fx-font-weight: bold;" AnchorPane.leftAnchor="100.0" AnchorPane.topAnchor="98.0" />
+                        <!-- Page header -->
+                        <HBox alignment="BOTTOM_LEFT">
+                            <VBox HBox.hgrow="ALWAYS" spacing="4">
+                                <Label styleClass="page-title" text="Selling"/>
+                                <Label fx:id="lblSellerName" styleClass="muted" text="Cashier_Name"/>
+                            </VBox>
+                        </HBox>
 
-            <Label layoutX="20.0" layoutY="146.0" text="Quantity" textFill="WHITE" AnchorPane.leftAnchor="20.0" AnchorPane.topAnchor="146.0">
-               <font>
-                  <Font name="Georgia Bold" size="14.0" />
-               </font>
-            </Label>
-            <TextField fx:id="txtProdQty" layoutX="100.0" layoutY="139.0" prefHeight="30.0" prefWidth="175.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 15; -fx-border-radius: 15; -fx-padding: 4 12 4 12; -fx-font-weight: bold;" AnchorPane.leftAnchor="100.0" AnchorPane.topAnchor="139.0" />
+                        <HBox spacing="16" alignment="TOP_LEFT">
 
-            <Button fx:id="btnAddOrder" layoutX="162.0" layoutY="190.0" mnemonicParsing="false" style="-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-family: Georgia; -fx-font-weight: bold; -fx-font-size: 14px; -fx-cursor: hand;" text="Add Order" AnchorPane.leftAnchor="162.0" AnchorPane.topAnchor="190.0" />
+                            <!-- ============ LEFT: item form + product list ============ -->
+                            <VBox spacing="16" prefWidth="360" minWidth="360" maxWidth="360">
 
-            <!-- Top-Right Cart / Current Order Table -->
-            <TableView fx:id="tblOrder" layoutX="298.0" layoutY="50.0" prefHeight="135.0" prefWidth="500.0" style="-fx-base: #5C6BC0; -fx-control-inner-background: #FFFFFF;" AnchorPane.leftAnchor="298.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="50.0">
-               <columns>
-                  <TableColumn fx:id="colOrderProdId" prefWidth="75.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="product_id" />
-                  <TableColumn fx:id="colOrderProdName" prefWidth="125.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="product_name" />
-                  <TableColumn fx:id="colOrderProdPrice" prefWidth="100.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="unit_price" />
-                  <TableColumn fx:id="colOrderProdQty" prefWidth="100.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="quantity" />
-                  <TableColumn fx:id="colOrderTotal" prefWidth="100.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="line_total" />
-               </columns>
-               <columnResizePolicy>
-                  <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-               </columnResizePolicy>
-            </TableView>
+                                <VBox styleClass="card" spacing="16">
+                                    <Label styleClass="card-title" text="Item details"/>
+                                    <VBox spacing="6">
+                                        <Label styleClass="field-label" text="Name"/>
+                                        <TextField fx:id="txtProdName" styleClass="form-field" promptText="Product name"/>
+                                    </VBox>
+                                    <HBox spacing="12">
+                                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                                            <Label styleClass="field-label" text="Price"/>
+                                            <TextField fx:id="txtProdPrice" styleClass="form-field" promptText="0"/>
+                                        </VBox>
+                                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                                            <Label styleClass="field-label" text="Quantity"/>
+                                            <TextField fx:id="txtProdQty" styleClass="form-field" promptText="1"/>
+                                        </VBox>
+                                    </HBox>
+                                    <Button fx:id="btnAddOrder" styleClass="btn-primary" text="Add Order" maxWidth="Infinity">
+                                        <graphic><SVGPath styleClass="icon-white" content="M12 5v14M5 12h14"/></graphic></Button>
+                                </VBox>
 
-            <Label layoutX="455.0" layoutY="195.0" text="Amount" textFill="WHITE" AnchorPane.rightAnchor="290.0" AnchorPane.topAnchor="195.0">
-               <font>
-                  <Font name="Georgia Bold" size="14.0" />
-               </font>
-            </Label>
-            <Label fx:id="lblTotalAmount" layoutX="620.0" layoutY="195.0" text="Ks" textFill="WHITE" AnchorPane.rightAnchor="175.0" AnchorPane.topAnchor="195.0">
-               <font>
-                  <Font name="Georgia Bold" size="14.0" />
-               </font>
-            </Label>
+                                <VBox styleClass="card-flush">
+                                    <HBox styleClass="card-head" alignment="CENTER_LEFT">
+                                        <Label styleClass="card-title" text="Products"/>
+                                    </HBox>
+                                    <HBox styleClass="filter-bar" alignment="CENTER_LEFT" spacing="8">
+                                        <ComboBox fx:id="cmbCategory" styleClass="form-combo" promptText="All categories" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                        <Button fx:id="btnRefresh" styleClass="btn-secondary" text="Refresh">
+                                            <graphic><SVGPath styleClass="icon-dark" content="M20 12a8 8 0 10-2.3 5.7M20 5v7h-7"/></graphic></Button>
+                                    </HBox>
+                                    <TableView fx:id="tblProducts" styleClass="tx-table" fixedCellSize="44" prefHeight="340" minHeight="340">
+                                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                                        <placeholder><VBox alignment="CENTER" spacing="6"><Label styleClass="row-title-bold" text="No products found"/><Label styleClass="muted" text="Change the category or refresh."/></VBox></placeholder>
+                                        <columns>
+                                            <TableColumn fx:id="colProdName" text="PRODUCT" sortable="false" prefWidth="170"/>
+                                            <TableColumn fx:id="colProdPrice" text="SELLING PRICE" sortable="false" prefWidth="120" styleClass="col-right"/>
+                                        </columns>
+                                    </TableView>
+                                </VBox>
+                            </VBox>
 
-            <ComboBox fx:id="cmbCategory" layoutX="20.0" layoutY="255.0" prefHeight="28.0" prefWidth="160.0" style="-fx-background-color: #FFFFFF;" AnchorPane.leftAnchor="20.0" AnchorPane.topAnchor="255.0" />
-            <Button fx:id="btnRefresh" layoutX="188.0" layoutY="254.0" mnemonicParsing="false" style="-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-family: Georgia; -fx-font-weight: bold; -fx-font-size: 14px; -fx-cursor: hand;" text="Refresh" AnchorPane.leftAnchor="188.0" AnchorPane.topAnchor="254.0" />
+                            <!-- ============ RIGHT: current order + sales list ============ -->
+                            <VBox spacing="16" HBox.hgrow="ALWAYS">
 
-            <TableView fx:id="tblProducts" layoutX="20.0" layoutY="295.0" prefHeight="210.0" prefWidth="245.0" style="-fx-base: #2B78E4; -fx-control-inner-background: #FFFFFF;" AnchorPane.bottomAnchor="47.0" AnchorPane.leftAnchor="20.0" AnchorPane.topAnchor="295.0">
-               <columns>
-                  <TableColumn fx:id="colProdName" prefWidth="135.0" style="-fx-background-color: #2B78E4; -fx-font-family: Georgia; -fx-font-weight: bold;" text="product_name" />
-                  <TableColumn fx:id="colProdPrice" prefWidth="110.0" style="-fx-background-color: #2B78E4; -fx-font-family: Georgia; -fx-font-weight: bold;" text="selling_price" />
-               </columns>
-               <columnResizePolicy>
-                  <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-               </columnResizePolicy>
-            </TableView>
+                                <VBox styleClass="card-flush">
+                                    <HBox styleClass="card-head" alignment="CENTER_LEFT">
+                                        <Label styleClass="card-title" text="Current order"/>
+                                    </HBox>
+                                    <TableView fx:id="tblOrder" styleClass="tx-table" fixedCellSize="44" prefHeight="216" minHeight="216">
+                                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                                        <placeholder><VBox alignment="CENTER" spacing="6"><Label styleClass="row-title-bold" text="Order is empty"/><Label styleClass="muted" text="Add an item to start a sale."/></VBox></placeholder>
+                                        <columns>
+                                            <TableColumn fx:id="colOrderProdId" text="PRODUCT ID" sortable="false" prefWidth="90"/>
+                                            <TableColumn fx:id="colOrderProdName" text="PRODUCT" sortable="false" prefWidth="170"/>
+                                            <TableColumn fx:id="colOrderProdPrice" text="UNIT PRICE" sortable="false" prefWidth="100" styleClass="col-right"/>
+                                            <TableColumn fx:id="colOrderProdQty" text="QUANTITY" sortable="false" prefWidth="90" styleClass="col-right"/>
+                                            <TableColumn fx:id="colOrderTotal" text="LINE TOTAL" sortable="false" prefWidth="100" styleClass="col-right"/>
+                                        </columns>
+                                    </TableView>
+                                    <HBox styleClass="table-footer" alignment="CENTER_LEFT" spacing="8">
+                                        <Region HBox.hgrow="ALWAYS"/>
+                                        <Label styleClass="muted" text="Amount"/>
+                                        <Label fx:id="lblTotalAmount" styleClass="card-title" text="0 Ks"/>
+                                    </HBox>
+                                </VBox>
 
-            <!-- Bottom-Right Sells List & Bill Controls -->
-            <Label layoutX="298.0" layoutY="265.0" text="Sells List" textFill="WHITE" AnchorPane.leftAnchor="298.0" AnchorPane.topAnchor="265.0">
-               <font>
-                  <Font name="Georgia Bold" size="14.0" />
-               </font>
-            </Label>
-            <Label layoutX="525.0" layoutY="265.0" text="sale_id" textFill="WHITE" AnchorPane.rightAnchor="232.0" AnchorPane.topAnchor="265.0">
-               <font>
-                  <Font name="Georgia Bold" size="14.0" />
-               </font>
-            </Label>
-            <TextField fx:id="txtBillId" layoutX="582.0" layoutY="258.0" prefHeight="30.0" prefWidth="115.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 15; -fx-border-radius: 15; -fx-padding: 4 12 4 12; -fx-font-weight: bold;" AnchorPane.rightAnchor="105.0" AnchorPane.topAnchor="258.0" />
-            <Button fx:id="btnAddBill" layoutX="725.0" layoutY="258.0" mnemonicParsing="false" style="-fx-background-color: lightblue; -fx-background-radius: 50; -fx-text-fill: #1F1F1F; -fx-font-family: Georgia; -fx-font-weight: bold; -fx-font-size: 14px; -fx-cursor: hand; -fx-padding: 4 16 4 16;" text="Add" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="258.0" />
-
-            <TableView fx:id="tblSellsList" layoutX="298.0" layoutY="295.0" prefHeight="210.0" prefWidth="500.0" style="-fx-base: #5C6BC0; -fx-control-inner-background: #FFFFFF;" AnchorPane.bottomAnchor="47.0" AnchorPane.leftAnchor="298.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="295.0">
-               <columns>
-                  <TableColumn fx:id="colBillId" prefWidth="105.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="sale_id" />
-                  <TableColumn fx:id="colSellerName" prefWidth="145.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="full_name" />
-                  <TableColumn fx:id="colSellDate" prefWidth="125.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="sale_date" />
-                  <TableColumn fx:id="colTotalAmt" prefWidth="125.0" style="-fx-background-color: #5C6BC0; -fx-font-family: Georgia; -fx-font-weight: bold;" text="total" />
-               </columns>
-               <columnResizePolicy>
-                  <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-               </columnResizePolicy>
-            </TableView>
-
-            <Button fx:id="btnPrint" layoutX="728.0" layoutY="512.0" mnemonicParsing="false" style="-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-family: Georgia; -fx-font-weight: bold; -fx-font-size: 14px; -fx-cursor: hand;" text="Print" AnchorPane.bottomAnchor="12.0" AnchorPane.rightAnchor="20.0" />
-         </children>
-      </AnchorPane>
-
-      <Button fx:id="btnNavSelling" layoutX="22.0" layoutY="58.0" mnemonicParsing="false" style="-fx-background-color: #E2A416; -fx-font-family: Georgia; -fx-font-weight: bold; -fx-font-size: 14px; -fx-cursor: hand;" text="Selling" textFill="WHITE" AnchorPane.leftAnchor="22.0" AnchorPane.topAnchor="58.0" />
-      <Button fx:id="btnNavRefunds" layoutX="17.0" layoutY="122.0" mnemonicParsing="false" style="-fx-background-color: transparent; -fx-font-family: Georgia; -fx-font-weight: bold; -fx-font-size: 14px; -fx-cursor: hand;" text="Refunds" AnchorPane.leftAnchor="17.0" AnchorPane.topAnchor="122.0" />
-   </children>
-</AnchorPane>
+                                <VBox styleClass="card-flush">
+                                    <HBox styleClass="card-head" alignment="CENTER_LEFT">
+                                        <Label styleClass="card-title" text="Sales list"/>
+                                    </HBox>
+                                    <HBox styleClass="filter-bar" alignment="CENTER_LEFT" spacing="12">
+                                        <Label styleClass="field-label" text="Sale ID"/>
+                                        <TextField fx:id="txtBillId" styleClass="form-field" promptText="sale_id" prefWidth="180"/>
+                                        <Button fx:id="btnAddBill" styleClass="btn-primary" text="Add"/>
+                                    </HBox>
+                                    <TableView fx:id="tblSellsList" styleClass="tx-table" fixedCellSize="44" prefHeight="216" minHeight="216">
+                                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                                        <placeholder><VBox alignment="CENTER" spacing="6"><Label styleClass="row-title-bold" text="No sales found"/><Label styleClass="muted" text="Completed sales will appear here."/></VBox></placeholder>
+                                        <columns>
+                                            <TableColumn fx:id="colBillId" text="SALE ID" sortable="false" prefWidth="100"/>
+                                            <TableColumn fx:id="colSellerName" text="CASHIER" sortable="false" prefWidth="150"/>
+                                            <TableColumn fx:id="colSellDate" text="DATE" sortable="false" prefWidth="130"/>
+                                            <TableColumn fx:id="colTotalAmt" text="TOTAL" sortable="false" prefWidth="120" styleClass="col-right"/>
+                                        </columns>
+                                    </TableView>
+                                    <HBox styleClass="table-footer" alignment="CENTER_LEFT" spacing="8">
+                                        <Region HBox.hgrow="ALWAYS"/>
+                                        <Button fx:id="btnPrint" styleClass="btn-secondary, btn-sm" text="Print">
+                                            <graphic><SVGPath styleClass="icon-dark" content="M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z"/></graphic></Button>
+                                    </HBox>
+                                </VBox>
+                            </VBox>
+                        </HBox>
+                    </VBox>
+                </ScrollPane>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>
