@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!-- Purchases page (sidebar item: navPurchases). GUI only; set the controller in Scene Builder.
+     DB mapping: purchase (purchase_id, reference_no, purchase_date, supplier_id, user_id, total, status, deleted_at)
+        + supplier (supplier_name) via purchase.supplier_id + purchase_item (purchase_id, deleted_at) for the item count.
+     COLUMNS (controller fills them; the table is empty in FXML):
+        REFERENCE NO. = purchase.reference_no
+        DATE          = purchase.purchase_date, shown as "yyyy-MM-dd HH:mm"
+        SUPPLIER      = supplier.supplier_name (supplier_id is NOT NULL; a supplier that cannot be found -> "Unknown supplier")
+        ITEMS         = number of purchase_item rows of the purchase WHERE purchase_item.deleted_at IS NULL
+                        (DERIVED count, not a stored column; it is the number of lines, not the sum of quantities)
+        TOTAL         = purchase.total, shown as "EGP 7,200.00" (stored value, never recomputed)
+        STATUS        = purchase.status (CHECK: completed / cancelled / refunded):
+                        completed -> badge-green "Completed", cancelled -> badge-red "Cancelled", refunded -> badge-amber "Refunded"
+        ACTIONS       = ONE Button styleClass "icon-button" with SVGPath styleClass "icon-gray"
+                        content "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z" (View Details, every row)
+     SUMMARY CARDS (values set by the controller, from the same rows as the table):
+        Total Purchases = count of all purchases; Total Purchase Amount = SUM(total) of COMPLETED purchases only
+        (cancelled / refunded excluded, same rule as Completed Revenue on Sales.fxml); Completed = count status 'completed';
+        Cancelled = count status 'cancelled'.
+     FILTERS: search (reference no or supplier name), supplier (All suppliers + one entry per supplier; controller fills),
+        status (All / Completed / Cancelled / Refunded; controller fills), From / To date (purchase_date), Clear filters.
+     NAVIGATION: newPurchaseButton opens NewPurchase.fxml (not created yet). The View Details action opens PurchaseDetails.fxml (not created yet).
+     Sample rows (from pos_inventory_seed.sql) (reference_no | purchase_date | supplier | items | total | status):
+        PO-2026-0001 | 2026-11-01 10:30 | Delta Textiles Co.    | 4 | 7,200.00 | Completed
+        PO-2026-0002 | 2026-11-10 14:15 | Cairo Footwear Supply | 2 | 9,500.00 | Completed
+     Summary for the sample rows: Total Purchases 2, Total Purchase Amount EGP 16,700.00, Completed 2, Cancelled 0.
+     BACKEND NOTE: PurchaseService is ADMIN-only and has only generateReferenceNo / createPurchase / getById / getByDateRange; the date-range
+        method returns purchases WITHOUT supplier names or item counts, and there is no cancel / refund method, no list-all and no pagination
+        (footer buttons stay disabled). The controller/backend must join supplier names and item counts.
+     CSS NOTE: the From / To pickers use styleClass "form-date", defined in the pages.css delivered with Sales.fxml. -->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            stylesheets="@Dashboard.css, @pages.css"
+            styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
+
+    <!-- ============ SIDEBAR (shared) ============ -->
+    <left>
+        <fx:include fx:id="sidebar" source="Sidebar.fxml"/>
+    </left>
+
+    <!-- ============ MAIN AREA ============ -->
+    <center>
+        <BorderPane>
+            <top>
+                <fx:include fx:id="topbar" source="Topbar.fxml"/>
+            </top>
+
+            <center>
+                <ScrollPane styleClass="content-scroll" fitToWidth="true" hbarPolicy="NEVER">
+                    <VBox styleClass="content" spacing="16" minWidth="984" maxWidth="1560">
+                        <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+                        <!-- Page header + actions -->
+                        <HBox alignment="BOTTOM_LEFT">
+                            <VBox HBox.hgrow="ALWAYS" spacing="4">
+                                <Label styleClass="page-title" text="Purchases"/>
+                                <Label fx:id="purchasesSubtitleLabel" styleClass="muted" text="Manage purchase orders and supplier transactions."/>
+                            </VBox>
+                            <HBox spacing="8">
+                                <Button fx:id="newPurchaseButton" styleClass="btn-primary" text="New Purchase">
+                                    <graphic><SVGPath styleClass="icon-white" content="M12 5v14M5 12h14"/></graphic></Button>
+                            </HBox>
+                        </HBox>
+
+                        <!-- Summary cards: 4 equal columns -->
+                        <GridPane hgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="25"/><ColumnConstraints percentWidth="25"/>
+                                <ColumnConstraints percentWidth="25"/><ColumnConstraints percentWidth="25"/>
+                            </columnConstraints>
+                            <HBox styleClass="card" GridPane.columnIndex="0">
+                                <VBox HBox.hgrow="ALWAYS" spacing="6">
+                                    <Label styleClass="caption" text="TOTAL PURCHASES"/>
+                                    <HBox alignment="BOTTOM_LEFT" spacing="6"><Label fx:id="totalPurchasesValue" styleClass="kpi-value" text="2"/></HBox>
+                                    <Label styleClass="muted" text="All purchase orders"/>
+                                </VBox>
+                                <StackPane styleClass="tile-blue" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M3 4h2l2 12h11l2-8H6M9 20h.01M17 20h.01"/></StackPane>
+                            </HBox>
+                            <HBox styleClass="card" GridPane.columnIndex="1">
+                                <VBox HBox.hgrow="ALWAYS" spacing="6">
+                                    <Label styleClass="caption" text="TOTAL PURCHASE AMOUNT"/>
+                                    <HBox alignment="BOTTOM_LEFT" spacing="6"><Label styleClass="kpi-unit" text="EGP"/><Label fx:id="totalPurchaseAmountValue" styleClass="kpi-value" text="16,700.00"/></HBox>
+                                    <Label styleClass="muted" text="Completed purchases only"/>
+                                </VBox>
+                                <StackPane styleClass="tile-indigo" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M2 6h20v12H2z"/></StackPane>
+                            </HBox>
+                            <HBox styleClass="card" GridPane.columnIndex="2">
+                                <VBox HBox.hgrow="ALWAYS" spacing="6">
+                                    <Label styleClass="caption" text="COMPLETED PURCHASES"/>
+                                    <HBox alignment="BOTTOM_LEFT" spacing="6"><Label fx:id="completedPurchasesValue" styleClass="kpi-value" text="2"/></HBox>
+                                    <Label styleClass="muted" text="Completed purchase orders"/>
+                                </VBox>
+                                <StackPane styleClass="tile-green" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M5 13l4 4L19 7"/></StackPane>
+                            </HBox>
+                            <HBox styleClass="card" GridPane.columnIndex="3">
+                                <VBox HBox.hgrow="ALWAYS" spacing="6">
+                                    <Label styleClass="caption" text="CANCELLED PURCHASES"/>
+                                    <HBox alignment="BOTTOM_LEFT" spacing="6"><Label fx:id="cancelledPurchasesValue" styleClass="kpi-value" text="0"/></HBox>
+                                    <Label styleClass="muted" text="Cancelled purchase orders"/>
+                                </VBox>
+                                <StackPane styleClass="tile-gray" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M12 21a9 9 0 100-18 9 9 0 000 18zM5.6 5.6l12.8 12.8"/></StackPane>
+                            </HBox>
+                        </GridPane>
+
+                        <!-- Filters + table -->
+                        <VBox styleClass="card-flush">
+                            <!-- Two filter rows (same pattern as Sales.fxml) -->
+                            <VBox styleClass="filter-bar" spacing="12">
+                                <HBox alignment="CENTER_LEFT" spacing="12">
+                                    <HBox styleClass="search-box" alignment="CENTER_LEFT" spacing="8" prefWidth="340" maxWidth="340" prefHeight="40">
+                                        <SVGPath styleClass="icon-gray" content="M21 21l-5-5" scaleX="0.8" scaleY="0.8"/>
+                                        <TextField fx:id="purchaseSearchField" styleClass="search-field" promptText="Search by reference no or supplier" HBox.hgrow="ALWAYS"/>
+                                    </HBox>
+                                    <ComboBox fx:id="supplierFilterCombo" styleClass="form-combo" promptText="All suppliers" prefWidth="200"/>
+                                    <ComboBox fx:id="statusFilterCombo" styleClass="form-combo" promptText="All statuses" prefWidth="160"/>
+                                    <Region HBox.hgrow="ALWAYS"/>
+                                    <Label fx:id="purchaseCountLabel" styleClass="muted" text="2 purchases"/>
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT" spacing="12">
+                                    <Label styleClass="field-label" text="From"/>
+                                    <DatePicker fx:id="fromDatePicker" styleClass="form-date" promptText="yyyy-mm-dd" prefWidth="170"/>
+                                    <Label styleClass="field-label" text="To"/>
+                                    <DatePicker fx:id="toDatePicker" styleClass="form-date" promptText="yyyy-mm-dd" prefWidth="170"/>
+                                    <Button fx:id="clearFiltersButton" styleClass="btn-ghost" text="Clear filters">
+                                        <graphic><SVGPath styleClass="icon-gray" content="M6 6l12 12M18 6L6 18" scaleX="0.7" scaleY="0.7"/></graphic></Button>
+                                </HBox>
+                            </VBox>
+
+                            <TableView fx:id="purchasesTable" styleClass="tx-table" fixedCellSize="44" prefHeight="482" minHeight="482">
+                                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                                <!-- Empty state: shown automatically when the table has no rows -->
+                                <placeholder>
+                                    <VBox fx:id="purchasesEmptyState" alignment="CENTER" spacing="8">
+                                        <StackPane styleClass="tile-gray" prefWidth="56" prefHeight="56" minWidth="56" minHeight="56" maxWidth="56" maxHeight="56">
+                                            <SVGPath styleClass="icon" content="M3 4h2l2 12h11l2-8H6M9 20h.01M17 20h.01"/>
+                                        </StackPane>
+                                        <Label styleClass="row-title-bold" text="No purchases found"/>
+                                        <Label styleClass="muted" text="Change your search and filters, or create a new purchase."/>
+                                    </VBox>
+                                </placeholder>
+                                <columns>
+                                    <TableColumn fx:id="referenceNoCol" text="REFERENCE NO." sortable="false" prefWidth="160"/>
+                                    <TableColumn fx:id="purchaseDateCol" text="DATE" sortable="false" prefWidth="160"/>
+                                    <TableColumn fx:id="supplierCol" text="SUPPLIER" sortable="false" prefWidth="240"/>
+                                    <TableColumn fx:id="itemsCol" styleClass="col-right" text="ITEMS" sortable="false" prefWidth="80"/>
+                                    <TableColumn fx:id="totalCol" styleClass="col-right" text="TOTAL" sortable="false" prefWidth="140"/>
+                                    <TableColumn fx:id="statusCol" text="STATUS" sortable="false" prefWidth="120"/>
+                                    <TableColumn fx:id="actionsCol" text="ACTIONS" sortable="false" prefWidth="100"/>
+                                </columns>
+                            </TableView>
+
+                            <HBox styleClass="table-footer" alignment="CENTER_LEFT" spacing="8">
+                                <Label fx:id="pageInfoLabel" styleClass="muted" text="Showing 1–2 of 2 purchases"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button fx:id="prevPageButton" styleClass="btn-secondary, btn-sm" text="Previous" disable="true"/>
+                                <Button fx:id="nextPageButton" styleClass="btn-secondary, btn-sm" text="Next" disable="true"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                </ScrollPane>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>

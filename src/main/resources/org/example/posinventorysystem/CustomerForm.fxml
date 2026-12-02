@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!-- Add / Edit / View Customer dialog (open it as a modal Stage from the Customers page).
+     DB mapping: customer (customer_name, phone, address). customer_id is auto-generated and deleted_at drives the
+     Status shown on the Customers page, so neither is shown here. There is no email, gender or date-of-birth field.
+     The file is saved in the ADD state. The controller switches modes by changing the nodes below:
+
+       ADD   formTitleLabel "Add Customer"      formSubtitleLabel "Fill in the customer details below"
+             fields empty and editable; Save visible; Cancel text "Cancel"
+       EDIT  formTitleLabel "Edit Customer"     formSubtitleLabel "Update the customer details below"
+             fields filled and editable (a NULL phone/address is shown as an empty field); Save visible; Cancel text "Cancel"
+       VIEW  formTitleLabel "Customer Details"  formSubtitleLabel "Read-only view of this customer"
+             fields filled and setEditable(false) (pages.css greys them via the :readonly state);
+             a NULL/empty phone or address: setPromptText("-") on that field so it reads as a missing value;
+             hide Save (visible + managed = false); Cancel text "Close";
+             hide requiredHintLabel and nameRequiredMark (visible + managed = false)
+
+     VALIDATION (GUI rules; the controller shows the matching *ErrorLabel and adds the style class "field-invalid"
+     to the field, and removes both when the value is fixed):
+        customer name : REQUIRED (not blank). Max 150 characters (customer_name VARCHAR(150) NOT NULL)
+        phone         : OPTIONAL. Empty/blank is valid and is saved as NULL. Only when something is typed, run the format
+                        check: after removing spaces, dashes and parentheses it must match  ^\+?\d{7,15}$
+                        (e.g. 01234567890 or +20 123 456 7890) and the trimmed text must be at most 20 characters,
+                        which keeps it inside the service rule  [0-9+()\-\s]{7,20}.  DB column is VARCHAR(30).
+        address       : OPTIONAL. Empty/blank is valid and is saved as NULL. Max 255 characters (VARCHAR(255)).
+     Missing phone or address is NOT an error (e.g. "Walk-in Customer" has neither).
+     formErrorLabel is the general message line (same as the other forms), e.g. for a failed save. -->
+<VBox styleClass="dialog" prefWidth="480" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      stylesheets="@Dashboard.css, @pages.css">
+
+    <HBox styleClass="dialog-head" alignment="CENTER_LEFT">
+        <VBox HBox.hgrow="ALWAYS" spacing="2">
+            <Label fx:id="formTitleLabel" styleClass="card-title" text="Add Customer"/>
+            <Label fx:id="formSubtitleLabel" styleClass="muted" text="Fill in the customer details below"/>
+        </VBox>
+        <Button fx:id="closeFormButton" styleClass="icon-button" prefWidth="36" prefHeight="36">
+            <graphic><SVGPath styleClass="icon-gray" content="M6 6l12 12M18 6L6 18"/></graphic></Button>
+    </HBox>
+
+    <VBox styleClass="dialog-body" spacing="16">
+        <!-- Customer name (required) -->
+        <VBox spacing="6">
+            <HBox alignment="CENTER_LEFT" spacing="3">
+                <Label styleClass="field-label" text="Customer name"/>
+                <Label fx:id="nameRequiredMark" styleClass="text-red" text="*"/>
+            </HBox>
+            <TextField fx:id="customerNameField" styleClass="form-field" promptText="e.g. Mariam Adel"/>
+            <Label fx:id="nameErrorLabel" styleClass="text-red" text="Customer name is required" visible="false" managed="false"/>
+        </VBox>
+
+        <!-- Phone (optional) -->
+        <VBox spacing="6">
+            <Label styleClass="field-label" text="Phone"/>
+            <TextField fx:id="phoneField" styleClass="form-field" promptText="e.g. 01234567890 (optional)"/>
+            <!-- Controller sets the text: "Enter a valid phone number (e.g. 01234567890)" -->
+            <Label fx:id="phoneErrorLabel" styleClass="text-red" text="Enter a valid phone number (e.g. 01234567890)" visible="false" managed="false"/>
+        </VBox>
+
+        <!-- Address (optional) -->
+        <VBox spacing="6">
+            <Label styleClass="field-label" text="Address"/>
+            <TextArea fx:id="addressArea" styleClass="form-area" promptText="e.g. 15 Mohandessin St, Giza, Egypt (optional)"
+                      wrapText="true" prefRowCount="3" prefHeight="88" minHeight="88"/>
+            <Label fx:id="addressErrorLabel" styleClass="text-red" text="Address is too long (255 characters maximum)" visible="false" managed="false"/>
+        </VBox>
+
+        <Label fx:id="requiredHintLabel" styleClass="muted" text="Fields marked with * are required. Phone and address are optional."/>
+
+        <!-- General message (controller sets text and visibility) -->
+        <Label fx:id="formErrorLabel" styleClass="text-red" text="" visible="false" managed="false"/>
+    </VBox>
+
+    <HBox styleClass="dialog-foot" alignment="CENTER_RIGHT" spacing="8">
+        <Button fx:id="cancelCustomerButton" styleClass="btn-secondary" text="Cancel"/>
+        <Button fx:id="saveCustomerButton" styleClass="btn-primary" text="Save Customer"/>
+    </HBox>
+</VBox>

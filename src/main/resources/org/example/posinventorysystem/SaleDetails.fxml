@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!-- Sale Details page (read-only; opened from the View action on Sales.fxml). GUI only; set the controller in Scene Builder.
+     The sidebar item stays "navSalesHistory" (the controller keeps "nav-item-active" on it).
+     DB mapping (one sale_id):
+        sale      : invoice_no, sale_date, user_id, customer_id (NULL ok), subtotal, discount, tax, total, status
+        customer  : customer_name, phone, address       (via sale.customer_id)
+        user      : full_name                           (via sale.user_id)
+        sale_item : product_id, quantity, unit_price, discount, line_total   (unit_cost is NEVER shown; sale_item.deleted_at IS NULL only)
+        product   : product_name, barcode               (via sale_item.product_id)
+        payment   : method, amount, payment_date        (one row per payment; several rows = split payment)
+     FIELDS THAT DO NOT EXIST IN THE DB (deliberately not shown): customer e-mail (customer has name / phone / address only),
+        product SKU (product has "barcode" only; the SKU column is therefore BARCODE), payment change / tendered amount.
+        The Customer card shows ADDRESS in place of the requested e-mail.
+     STATUS badge (header + Invoice card; the controller swaps the style class and text):
+        completed -> badge-green "Completed", held -> badge-amber "Held", refunded -> badge-gray "Refunded", cancelled -> badge-red "Cancelled"
+     CUSTOMER card: customer_id NULL -> name "Walk-in Customer", phone/address "-" and customerNoteLabel shown
+        ("No customer is linked to this sale."). customer_id set but customer not found (soft-deleted; backend has no lookup by id)
+        -> name "Unknown customer". A NULL/blank phone or address is shown as "-" (also valid for customer 1, "Walk-in Customer").
+     ITEMS table (controller fills the columns; numeric columns carry styleClass "col-right" = right-aligned, defined in Dashboard.css):
+        PRODUCT = product.product_name, BARCODE = product.barcode ("-" if NULL), QTY = sale_item.quantity,
+        UNIT PRICE = sale_item.unit_price, DISCOUNT = sale_item.discount (absolute amount),
+        SUBTOTAL = quantity x unit_price  (DERIVED display value: gross before the line discount; not a stored column),
+        TOTAL = sale_item.line_total (stored value).
+     FINANCIAL SUMMARY: sale.subtotal, sale.discount (invoice-level discount), sale.tax, sale.total = Grand Total. All are the STORED values,
+        never recalculated. Amounts are shown with the "EGP" currency of the setting table.
+     PAYMENTS table: one row per payment record. METHOD = payment.method shown capitalised (Cash / Card / Mobile / Other),
+        AMOUNT = payment.amount, DATE = payment.payment_date. A held sale has no payment rows: the table placeholder is the empty state.
+     Sample (from pos_inventory_seed.sql), invoice INV-2026-0001, sale_id 1 (the values below are placeholders the controller overwrites):
+        2026-11-20 11:05 | Completed | customer 2 Mariam Adel, 01234567890, 15 Mohandessin St, Giza, Egypt | cashier Youssef Tarek
+        items: Men Cotton T-Shirt - Black (6291001000011) 2 x 150.00, discount 0.00, subtotal 300.00, total 300.00
+               Leather Belt - Brown (6291001000073)       1 x 120.00, discount 0.00, subtotal 120.00, total 120.00
+        summary: subtotal 420.00 | discount 0.00 | tax 65.80 | grand total 485.80
+        payment: Cash 485.80 on 2026-11-20 11:06
+     KNOWN SEED DISCREPANCY (display as stored, do NOT correct): INV-2026-0001 stores tax 65.80 / total 485.80, but 14% of 420.00 is 58.80
+        (total would be 478.80). The other three seed invoices are consistent.
+     Held sample INV-2026-0004 (sale_id 4, customer_id NULL, Hana Mostafa): 1 x Leather Belt - Brown, 120.00 | 0.00 | 16.80 | 136.80,
+        and NO payment rows -> the payments empty state is shown. -->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            stylesheets="@Dashboard.css, @pages.css"
+            styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
+
+    <!-- ============ SIDEBAR (shared) ============ -->
+    <left>
+        <fx:include fx:id="sidebar" source="Sidebar.fxml"/>
+    </left>
+
+    <!-- ============ MAIN AREA ============ -->
+    <center>
+        <BorderPane>
+            <top>
+                <fx:include fx:id="topbar" source="Topbar.fxml"/>
+            </top>
+
+            <center>
+                <ScrollPane styleClass="content-scroll" fitToWidth="true" hbarPolicy="NEVER">
+                    <VBox styleClass="content" spacing="16" minWidth="984" maxWidth="1560">
+                        <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+                        <!-- Page header: back button, title, invoice number, status badge -->
+                        <HBox alignment="CENTER_LEFT" spacing="16">
+                            <Button fx:id="backToSalesButton" styleClass="btn-secondary" text="Back to Sales">
+                                <graphic><SVGPath styleClass="icon-gray" content="M19 12H5M12 19l-7-7 7-7"/></graphic></Button>
+                            <VBox HBox.hgrow="ALWAYS" spacing="4">
+                                <Label styleClass="page-title" text="Sale Details"/>
+                                <HBox alignment="CENTER_LEFT" spacing="10">
+                                    <Label fx:id="invoiceNumberHeaderLabel" styleClass="row-title-bold" text="INV-2026-0001"/>
+                                    <Label fx:id="saleStatusBadge" styleClass="badge-green" text="Completed"/>
+                                </HBox>
+                            </VBox>
+                        </HBox>
+
+                        <!-- Info cards: 3 equal columns -->
+                        <GridPane hgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="33.33"/><ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.34"/>
+                            </columnConstraints>
+
+                            <!-- Invoice information -->
+                            <VBox styleClass="card" spacing="14" GridPane.columnIndex="0">
+                                <HBox alignment="CENTER_LEFT" spacing="10">
+                                    <StackPane styleClass="tile-blue" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></StackPane>
+                                    <Label styleClass="card-title" text="Invoice Information"/>
+                                </HBox>
+                                <VBox spacing="4">
+                                    <Label styleClass="caption" text="INVOICE NUMBER"/>
+                                    <Label fx:id="invoiceNumberValue" styleClass="row-title-bold" text="INV-2026-0001"/>
+                                </VBox>
+                                <VBox spacing="4">
+                                    <Label styleClass="caption" text="SALE DATE"/>
+                                    <Label fx:id="saleDateValue" styleClass="row-title" text="2026-11-20 11:05"/>
+                                </VBox>
+                                <VBox spacing="4" alignment="TOP_LEFT">
+                                    <Label styleClass="caption" text="SALE STATUS"/>
+                                    <Label fx:id="invoiceStatusBadge" styleClass="badge-green" text="Completed"/>
+                                </VBox>
+                            </VBox>
+
+                            <!-- Customer information -->
+                            <VBox styleClass="card" spacing="14" GridPane.columnIndex="1">
+                                <HBox alignment="CENTER_LEFT" spacing="10">
+                                    <StackPane styleClass="tile-green" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M16 19v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3 3 0 100-6 3 3 0 000 6zM20 19v-1a3 3 0 00-2-2.8"/></StackPane>
+                                    <Label styleClass="card-title" text="Customer Information"/>
+                                </HBox>
+                                <VBox spacing="4">
+                                    <Label styleClass="caption" text="CUSTOMER NAME"/>
+                                    <Label fx:id="customerNameValue" styleClass="row-title-bold" text="Mariam Adel"/>
+                                </VBox>
+                                <VBox spacing="4">
+                                    <Label styleClass="caption" text="PHONE"/>
+                                    <Label fx:id="customerPhoneValue" styleClass="row-title" text="01234567890"/>
+                                </VBox>
+                                <VBox spacing="4">
+                                    <Label styleClass="caption" text="ADDRESS"/>
+                                    <Label fx:id="customerAddressValue" styleClass="row-title" text="15 Mohandessin St, Giza, Egypt" wrapText="true"/>
+                                </VBox>
+                                <!-- Shown by the controller only when sale.customer_id is NULL -->
+                                <Label fx:id="customerNoteLabel" styleClass="muted" text="No customer is linked to this sale." visible="false" managed="false"/>
+                            </VBox>
+
+                            <!-- Cashier information -->
+                            <VBox styleClass="card" spacing="14" GridPane.columnIndex="2">
+                                <HBox alignment="CENTER_LEFT" spacing="10">
+                                    <StackPane styleClass="tile-indigo" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></StackPane>
+                                    <Label styleClass="card-title" text="Cashier Information"/>
+                                </HBox>
+                                <VBox spacing="4">
+                                    <Label styleClass="caption" text="CASHIER NAME"/>
+                                    <Label fx:id="cashierNameValue" styleClass="row-title-bold" text="Youssef Tarek"/>
+                                </VBox>
+                            </VBox>
+                        </GridPane>
+
+                        <!-- Items table -->
+                        <VBox styleClass="card-flush">
+                            <HBox alignment="CENTER_LEFT" styleClass="card-head">
+                                <Label styleClass="card-title" text="Items" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                <Label fx:id="itemCountLabel" styleClass="muted" text="2 items"/>
+                            </HBox>
+                            <TableView fx:id="saleItemsTable" styleClass="tx-table" fixedCellSize="44" prefHeight="264" minHeight="264">
+                                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                                <placeholder>
+                                    <VBox alignment="CENTER" spacing="6"><Label styleClass="row-title-bold" text="No items found"/><Label styleClass="muted" text="This invoice has no line items."/></VBox>
+                                </placeholder>
+                                <columns>
+                                    <TableColumn fx:id="productNameCol" text="PRODUCT NAME" sortable="false" prefWidth="260"/>
+                                    <TableColumn fx:id="barcodeCol" text="BARCODE" sortable="false" prefWidth="140"/>
+                                    <TableColumn fx:id="quantityCol" styleClass="col-right" text="QTY" sortable="false" prefWidth="70"/>
+                                    <TableColumn fx:id="unitPriceCol" styleClass="col-right" text="UNIT PRICE" sortable="false" prefWidth="110"/>
+                                    <TableColumn fx:id="itemDiscountCol" styleClass="col-right" text="DISCOUNT" sortable="false" prefWidth="100"/>
+                                    <TableColumn fx:id="itemSubtotalCol" styleClass="col-right" text="SUBTOTAL" sortable="false" prefWidth="110"/>
+                                    <TableColumn fx:id="itemTotalCol" styleClass="col-right" text="TOTAL" sortable="false" prefWidth="110"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
+
+                        <!-- Payments (2) + Financial summary (1) -->
+                        <GridPane hgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="66.67"/><ColumnConstraints percentWidth="33.33"/>
+                            </columnConstraints>
+
+                            <!-- Payment information -->
+                            <VBox styleClass="card-flush" GridPane.columnIndex="0" GridPane.valignment="TOP">
+                                <HBox alignment="CENTER_LEFT" styleClass="card-head">
+                                    <Label styleClass="card-title" text="Payment Information" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                    <Label fx:id="paymentCountLabel" styleClass="muted" text="1 payment"/>
+                                </HBox>
+                                <TableView fx:id="paymentsTable" styleClass="tx-table" fixedCellSize="44" prefHeight="216" minHeight="216">
+                                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                                    <!-- Empty state: shown automatically for held invoices (no payment rows) -->
+                                    <placeholder>
+                                        <VBox fx:id="paymentsEmptyState" alignment="CENTER" spacing="8">
+                                            <StackPane styleClass="tile-amber" prefWidth="56" prefHeight="56" minWidth="56" minHeight="56" maxWidth="56" maxHeight="56">
+                                                <SVGPath styleClass="icon" content="M2 6h20v12H2zM2 10h20"/>
+                                            </StackPane>
+                                            <Label styleClass="row-title-bold" text="No payments recorded"/>
+                                            <Label styleClass="muted" text="This invoice has no payment records yet."/>
+                                        </VBox>
+                                    </placeholder>
+                                    <columns>
+                                        <TableColumn fx:id="paymentMethodCol" text="PAYMENT METHOD" sortable="false" prefWidth="200"/>
+                                        <TableColumn fx:id="paymentAmountCol" styleClass="col-right" text="PAYMENT AMOUNT" sortable="false" prefWidth="160"/>
+                                        <TableColumn fx:id="paymentDateCol" text="PAYMENT DATE" sortable="false" prefWidth="190"/>
+                                    </columns>
+                                </TableView>
+                            </VBox>
+
+                            <!-- Financial summary (stored values, never recalculated) -->
+                            <VBox styleClass="card" spacing="12" GridPane.columnIndex="1" GridPane.valignment="TOP">
+                                <Label styleClass="card-title" text="Financial Summary"/>
+                                <HBox alignment="CENTER_LEFT">
+                                    <Label styleClass="muted" text="Subtotal" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                    <Label fx:id="subtotalValue" styleClass="row-title" text="EGP 420.00"/>
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT">
+                                    <Label styleClass="muted" text="Discount" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                    <Label fx:id="discountValue" styleClass="row-title" text="EGP 0.00"/>
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT">
+                                    <Label styleClass="muted" text="Tax" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                    <Label fx:id="taxValue" styleClass="row-title" text="EGP 65.80"/>
+                                </HBox>
+                                <Separator/>
+                                <VBox spacing="6">
+                                    <Label styleClass="caption" text="GRAND TOTAL"/>
+                                    <HBox alignment="BOTTOM_LEFT" spacing="6"><Label styleClass="kpi-unit" text="EGP"/><Label fx:id="grandTotalValue" styleClass="kpi-value" text="485.80"/></HBox>
+                                </VBox>
+                                <Label styleClass="muted" text="Amounts are shown as stored on the invoice." wrapText="true"/>
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+                </ScrollPane>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>
