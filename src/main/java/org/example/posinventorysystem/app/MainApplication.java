@@ -11,7 +11,7 @@ import java.io.IOException;
 public class MainApplication extends Application {
     @Override
     public void start(Stage stage) throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(MainApplication.class.getResource("/org/example/posinventorysystem/Categories.fxml"));
+        FXMLLoader fxmlLoader = new FXMLLoader(MainApplication.class.getResource("/org/example/posinventorysystem/Purchases.fxml"));
         Scene scene = new Scene(fxmlLoader.load(), 480, 360);
         stage.setTitle("Hello!");
         stage.setScene(scene);
