@@ -17,7 +17,7 @@
     </HBox>
     <Region HBox.hgrow="ALWAYS"/>
     <StackPane fx:id="bellPane" alignment="TOP_RIGHT">
-        <Button fx:id="notificationsButton" styleClass="icon-button" prefWidth="36" prefHeight="36">
+        <Button fx:id="notificationsButton" styleClass="icon-button" prefWidth="36" prefHeight="36" StackPane.alignment="CENTER">
             <graphic><SVGPath styleClass="icon-gray" content="M6 16V11M18 11v5l2 2H4l2-2M10 21h4"/></graphic></Button>
         <Label fx:id="notificationBadge" styleClass="bell-badge" text="7"/>
     </StackPane>

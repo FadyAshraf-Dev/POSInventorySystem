@@ -21,6 +21,19 @@
     -fx-background-color: #DBEAFE; -fx-text-fill: #1D4ED8;
 }
 
+/* ----- DatePicker (Purchases / Sales) ----- */
+.form-date, .form-date:focused {
+    -fx-background-color: white; -fx-background-insets: 0; -fx-background-radius: 6;
+    -fx-border-color: #CBD5E1; -fx-border-radius: 6; -fx-pref-height: 40;
+}
+.form-date:focused { -fx-border-color: #2563EB; -fx-border-width: 2; }
+.form-date > .text-field {
+    -fx-background-color: transparent; -fx-background-insets: 0;
+    -fx-padding: 0 12; -fx-text-fill: #0F172A; -fx-prompt-text-fill: #64748B;
+}
+.form-date > .arrow-button { -fx-background-color: transparent; -fx-padding: 0 12 0 0; -fx-cursor: hand; }
+.form-date > .arrow-button > .arrow { -fx-background-color: #475569; }
+
 /* ----- Multi-line text area (SupplierForm) ----- */
 .form-area, .form-area:focused {
     -fx-background-color: white; -fx-background-insets: 0; -fx-background-radius: 6;
@@ -32,13 +45,15 @@
 .form-area .content { -fx-background-color: white; -fx-background-radius: 6; -fx-padding: 9 12; }
 
 /* ----- Read-only state (View mode: controller calls setEditable(false)) ----- */
-.form-field:readonly, .form-field:readonly:focused, .form-area:readonly, .form-area:readonly:focused {
+.form-field:readonly, .form-field:readonly:focused, .form-area:readonly, .form-area:readonly:focused,
+.form-date:readonly, .form-date:readonly:focused {
     -fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-width: 1; -fx-cursor: default;
 }
 .form-area:readonly .content { -fx-background-color: #F8FAFC; }
 
 /* ----- Invalid state (controller adds / removes the style class "field-invalid") ----- */
-.form-field.field-invalid, .form-field.field-invalid:focused, .form-area.field-invalid, .form-area.field-invalid:focused {
+.form-field.field-invalid, .form-field.field-invalid:focused, .form-area.field-invalid, .form-area.field-invalid:focused,
+.form-date.field-invalid, .form-date.field-invalid:focused {
     -fx-border-color: #DC2626; -fx-border-width: 1.5;
 }
 
