@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!--
+    Users page — GUI only. Assign the controller later in Scene Builder.
+    Database mapping (existing schema only):
+      user(user_id, full_name, username, password_hash, role_id, is_active, deleted_at)
+      role(role_id, role_name, deleted_at)
+    Visible fields: User ID, Full Name, Username, Role (role_name via role_id), Status (is_active).
+    Password/password_hash is intentionally never displayed.
+    Deleted users (deleted_at IS NOT NULL) are excluded from the normal list; restore/trash
+    can be added only if the project later requires a dedicated deleted-users view.
+    No extra profile/email/phone/date-created fields are assumed.
+-->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            stylesheets="@Dashboard.css, @pages.css"
+            styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
+
+    <!-- Shared navigation -->
+    <left>
+        <fx:include fx:id="sidebar" source="Sidebar.fxml"/>
+    </left>
+
+    <center>
+        <BorderPane>
+            <top>
+                <fx:include fx:id="topbar" source="Topbar.fxml"/>
+            </top>
+
+            <center>
+                <ScrollPane styleClass="content-scroll" fitToWidth="true" hbarPolicy="NEVER">
+                    <VBox styleClass="content" spacing="16" minWidth="984" maxWidth="1560">
+                        <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+                        <!-- Page heading -->
+                        <HBox alignment="BOTTOM_LEFT">
+                            <VBox HBox.hgrow="ALWAYS" spacing="4">
+                                <Label styleClass="page-title" text="Users"/>
+                                <Label fx:id="usersSubtitleLabel" styleClass="muted"
+                                       text="Manage system users, roles and account access"/>
+                            </VBox>
+                            <Button fx:id="addUserButton" styleClass="btn-primary" text="Add User">
+                                <graphic>
+                                    <SVGPath styleClass="icon-white" content="M12 5v14M5 12h14"/>
+                                </graphic>
+                            </Button>
+                        </HBox>
+
+                        <!-- Search and filters -->
+                        <VBox styleClass="card-flush">
+                            <HBox styleClass="filter-bar" alignment="CENTER_LEFT" spacing="12">
+                                <HBox styleClass="search-box" alignment="CENTER_LEFT" spacing="8"
+                                      prefWidth="340" maxWidth="340" prefHeight="40">
+                                    <SVGPath styleClass="icon-gray" content="M21 21l-5-5" scaleX="0.8" scaleY="0.8"/>
+                                    <TextField fx:id="userSearchField" styleClass="search-field"
+                                               promptText="Search by name or username" HBox.hgrow="ALWAYS"/>
+                                </HBox>
+                                <ComboBox fx:id="roleFilterCombo" styleClass="form-combo"
+                                          promptText="All roles" prefWidth="180"/>
+                                <ComboBox fx:id="userStatusFilterCombo" styleClass="form-combo"
+                                          promptText="All statuses" prefWidth="180"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="userCountLabel" styleClass="muted" text="0 users"/>
+                            </HBox>
+
+                            <!-- Users table -->
+                            <TableView fx:id="usersTable" styleClass="tx-table"
+                                       fixedCellSize="44" prefHeight="482" minHeight="482">
+                                <columnResizePolicy>
+                                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                </columnResizePolicy>
+                                <placeholder>
+                                    <VBox fx:id="usersEmptyState" alignment="CENTER" spacing="8">
+                                        <StackPane styleClass="tile-gray" prefWidth="56" prefHeight="56"
+                                                   minWidth="56" minHeight="56" maxWidth="56" maxHeight="56">
+                                            <SVGPath styleClass="icon" content="M16 19v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3 3 0 100-6 3 3 0 000 6zM20 19v-1a3 3 0 00-2-2.8"/>
+                                        </StackPane>
+                                        <Label styleClass="row-title-bold" text="No users found"/>
+                                        <Label styleClass="muted" text="Add a user or change your search and filters."/>
+                                    </VBox>
+                                </placeholder>
+                                <columns>
+                                    <TableColumn fx:id="userIdCol" text="USER ID" sortable="false" prefWidth="100"/>
+                                    <TableColumn fx:id="fullNameCol" text="FULL NAME" sortable="false" prefWidth="230"/>
+                                    <TableColumn fx:id="usernameCol" text="USERNAME" sortable="false" prefWidth="210"/>
+                                    <TableColumn fx:id="roleCol" text="ROLE" sortable="false" prefWidth="170"/>
+                                    <TableColumn fx:id="userStatusCol" text="STATUS" sortable="false" prefWidth="130"/>
+                                    <TableColumn fx:id="actionsCol" text="ACTIONS" sortable="false" prefWidth="110"/>
+                                </columns>
+                            </TableView>
+
+                            <!-- Pagination -->
+                            <HBox styleClass="table-footer" alignment="CENTER_LEFT" spacing="8">
+                                <Label fx:id="pageInfoLabel" styleClass="muted" text="Showing 0 users"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button fx:id="prevPageButton" styleClass="btn-secondary, btn-sm"
+                                        text="Previous" disable="true"/>
+                                <Button fx:id="nextPageButton" styleClass="btn-secondary, btn-sm"
+                                        text="Next" disable="true"/>
+                            </HBox>
+                        </VBox>
+
+                        <!--
+                            Suggested controller cell presentation (no logic in this FXML):
+                            - role: plain role_name text.
+                            - is_active=true: Label styleClass="badge-green" text="Active".
+                            - is_active=false: Label styleClass="badge-amber" text="Inactive".
+                            - actions: edit and deactivate/activate controls; do not expose password_hash.
+                        -->
+                    </VBox>
+                </ScrollPane>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>

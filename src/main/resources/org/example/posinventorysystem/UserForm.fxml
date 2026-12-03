@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!--
+    Add / Edit User dialog — GUI only.
+    Database mapping (existing schema only):
+      user(user_id, full_name, username, password_hash, role_id, is_active, deleted_at)
+      role(role_id, role_name, deleted_at)
+    - user_id is auto-generated and is not editable.
+    - PasswordField input is supplied to the backend for hashing into password_hash;
+      never display or prefill the stored password_hash.
+    - Confirm password is a UI-only validation field, not a database column.
+    - Role choices come from role rows (the current seed data contains Admin and Cashier).
+    - Account active checkbox maps to is_active. deleted_at is not exposed in this form.
+    Assign the controller later in Scene Builder / application code.
+-->
+<VBox styleClass="dialog" prefWidth="560" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      stylesheets="@Dashboard.css, @pages.css">
+
+    <HBox styleClass="dialog-head" alignment="CENTER_LEFT">
+        <VBox HBox.hgrow="ALWAYS" spacing="2">
+            <Label fx:id="formTitleLabel" styleClass="card-title" text="Add User"/>
+            <Label styleClass="muted" text="Create a system account and assign its access role"/>
+        </VBox>
+        <Button fx:id="closeFormButton" styleClass="icon-button" prefWidth="36" prefHeight="36">
+            <graphic>
+                <SVGPath styleClass="icon-gray" content="M6 6l12 12M18 6L6 18"/>
+            </graphic>
+        </Button>
+    </HBox>
+
+    <GridPane styleClass="dialog-body" hgap="16" vgap="14">
+        <columnConstraints>
+            <ColumnConstraints percentWidth="50"/>
+            <ColumnConstraints percentWidth="50"/>
+        </columnConstraints>
+
+        <VBox spacing="6" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="0">
+            <Label styleClass="field-label" text="Full name"/>
+            <TextField fx:id="fullNameField" styleClass="form-field" promptText="e.g. Ahmed Mohamed"/>
+        </VBox>
+
+        <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="1">
+            <Label styleClass="field-label" text="Username"/>
+            <TextField fx:id="usernameField" styleClass="form-field" promptText="Enter username"/>
+        </VBox>
+        <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="1">
+            <Label styleClass="field-label" text="Role"/>
+            <ComboBox fx:id="roleCombo" styleClass="form-combo" promptText="Select role" maxWidth="Infinity"/>
+        </VBox>
+
+        <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="2">
+            <Label styleClass="field-label" text="Password"/>
+            <PasswordField fx:id="passwordField" styleClass="form-field" promptText="Enter password"/>
+        </VBox>
+        <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="2">
+            <Label styleClass="field-label" text="Confirm password"/>
+            <PasswordField fx:id="confirmPasswordField" styleClass="form-field" promptText="Re-enter password"/>
+        </VBox>
+
+        <Label fx:id="passwordHintLabel" styleClass="muted" wrapText="true"
+               text="When editing, leave both password fields empty to keep the current password."
+               GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="3"/>
+
+        <HBox alignment="CENTER_LEFT" spacing="10" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="4">
+            <CheckBox fx:id="activeCheckBox" text="Account is active" selected="true"/>
+            <Label styleClass="muted" text="Inactive users cannot access the system."/>
+        </HBox>
+
+        <!-- Validation message (controller sets text and visibility). -->
+        <Label fx:id="formErrorLabel" styleClass="text-red" text="" visible="false" managed="false"
+               wrapText="true" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="5"/>
+    </GridPane>
+
+    <HBox styleClass="dialog-foot" alignment="CENTER_RIGHT" spacing="8">
+        <Button fx:id="cancelUserButton" styleClass="btn-secondary" text="Cancel"/>
+        <Button fx:id="saveUserButton" styleClass="btn-primary" text="Save User"/>
+    </HBox>
+</VBox>

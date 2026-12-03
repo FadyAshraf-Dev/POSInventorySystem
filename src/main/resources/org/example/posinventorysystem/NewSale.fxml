@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.collections.FXCollections?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+<?import java.lang.String?>
+<!-- New Sale page (sidebar item: navPos; opened by newSaleButton on Sales.fxml). GUI only; set the controller in Scene Builder.
+     DB mapping:
+        sale      : invoice_no (SYSTEM-GENERATED, shown read-only), sale_date (SYSTEM-GENERATED, set on save),
+                    user_id (= logged-in user, shown read-only as cashier), customer_id (NULL = Walk-in Customer),
+                    subtotal, discount, tax, total, status (only 'completed' or 'held' are ever written by this page)
+        sale_item : product_id, quantity, unit_price (= product.selling_price, never typed by the user), discount (ABSOLUTE money amount,
+                    NOT a percentage), line_total.  unit_cost is a backend snapshot and is NEVER shown here.
+        product   : product_id, product_name, barcode, selling_price, quantity_in_stock, is_active, deleted_at
+                    (only is_active = 1 AND deleted_at IS NULL products are selectable; cost_price is never shown)
+        customer  : customer_id, customer_name, phone  (no e-mail exists in the DB; address is not needed on this page)
+        payment   : method, amount, payment_date (payment_date is system-generated on save)
+        setting   : tax_rate (percentage, e.g. 14.00), currency (e.g. EGP)
+     CUSTOMER: optional. Default = Walk-in Customer = customer_id NULL (the "Walk-in Customer" row with id 1 in the seed is NOT used as default).
+        customerCombo is editable (type a name or phone, the controller filters); walkInCustomerButton resets to NULL.
+     PRODUCT SEARCH: productSearchField (name or barcode); results in productResultsTable (the controller fills it, active + non-deleted only).
+        STOCK column: quantity_in_stock; the controller may use badge-amber (low stock, quantity_in_stock <= reorder_level) and
+        badge-red "Out of stock" (0, row not addable). addProductButton adds the selected result row; each result row also gets an
+        "add" icon button built by the controller (icon-button + SVGPath icon-gray content "M12 5v14M5 12h14").
+     ORDER ITEMS table (controller fills): PRODUCT = product_name, BARCODE = barcode ("-" if NULL), AVAILABLE STOCK = quantity_in_stock,
+        QUANTITY = editable (stepper / spinner cell, > 0, <= available stock), UNIT PRICE = selling_price, DISCOUNT = editable absolute amount
+        (<= quantity x unit price), LINE TOTAL = quantity x unit_price - discount (computed by the backend rule, shown here read-only),
+        ACTIONS = remove: Button styleClass "icon-button" with SVGPath styleClass "icon-red"
+        content "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3". Numeric columns use "col-right".
+     ORDER SUMMARY: Subtotal = sum of line totals; Discount = invoice-level discount typed in invoiceDiscountField (absolute amount, <= subtotal);
+        Tax = (subtotal - invoice discount) x setting.tax_rate / 100 (rate shown in taxRateLabel, read from setting, not hard-coded);
+        Grand Total = (subtotal - discount) + tax. These are display values; the final figures are computed and stored by the backend.
+     PAYMENTS (split payment supported: one entry per payment row): paymentMethodCombo holds EXACTLY the DB values (stored lower-case: cash, card,
+        mobile, other; shown capitalised). addPaymentButton appends the entry to paymentEntriesTable; each entry has a remove icon button.
+        Total Paid = sum of entries; Remaining = max(Grand Total - Total Paid, 0); Change = Total Paid - Grand Total when positive.
+        CHANGE IS NOT STORED in the DB (payment has no change column; the backend only allows change from cash). It is a display-only helper.
+        Complete Sale requires Total Paid >= Grand Total; Hold Sale needs no payments.
+     ACTIONS: holdSaleButton -> sale.status 'held' (items required, payments optional, no stock movement);
+              completeSaleButton -> sale.status 'completed' (finalises the invoice and writes the stock movements).
+     BACKEND GAP: the current services have NO hold method (SaleService only has calculate / generateInvoiceNo / completeSale),
+        so the controller should keep holdSaleButton disabled until the backend adds it.
+     Sample rows below are placeholders only; the controller replaces them (tables are empty in the FXML). -->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            stylesheets="@Dashboard.css, @pages.css"
+            styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
+
+    <!-- ============ SIDEBAR (shared) ============ -->
+    <left>
+        <fx:include fx:id="sidebar" source="Sidebar.fxml"/>
+    </left>
+
+    <!-- ============ MAIN AREA ============ -->
+    <center>
+        <BorderPane>
+            <top>
+                <fx:include fx:id="topbar" source="Topbar.fxml"/>
+            </top>
+
+            <center>
+                <ScrollPane styleClass="content-scroll" fitToWidth="true" hbarPolicy="NEVER">
+                    <VBox styleClass="content" spacing="16" minWidth="984" maxWidth="1560">
+                        <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+                        <!-- Page header -->
+                        <HBox alignment="CENTER_LEFT" spacing="16">
+                            <Button fx:id="backToSalesButton" styleClass="btn-secondary" text="Back to Sales">
+                                <graphic><SVGPath styleClass="icon-gray" content="M19 12H5M12 19l-7-7 7-7"/></graphic></Button>
+                            <VBox HBox.hgrow="ALWAYS" spacing="4">
+                                <Label styleClass="page-title" text="New Sale"/>
+                                <Label fx:id="newSaleSubtitleLabel" styleClass="muted" text="Create a new sales invoice."/>
+                            </VBox>
+                        </HBox>
+
+                        <!-- Row 1: customer (1) + product search (2) -->
+                        <GridPane hgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="36"/><ColumnConstraints percentWidth="64"/>
+                            </columnConstraints>
+
+                            <!-- Customer selection -->
+                            <VBox styleClass="card" spacing="12" GridPane.columnIndex="0" GridPane.valignment="TOP">
+                                <HBox alignment="CENTER_LEFT" spacing="10">
+                                    <StackPane styleClass="tile-green" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M16 19v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3 3 0 100-6 3 3 0 000 6zM20 19v-1a3 3 0 00-2-2.8"/></StackPane>
+                                    <VBox HBox.hgrow="ALWAYS" spacing="2">
+                                        <Label styleClass="card-title" text="Customer"/>
+                                        <Label styleClass="muted" text="Optional. Leave as Walk-in Customer for no customer."/>
+                                    </VBox>
+                                </HBox>
+                                <ComboBox fx:id="customerCombo" styleClass="form-combo" editable="true" promptText="Search customer by name or phone" maxWidth="Infinity"/>
+                                <VBox spacing="4">
+                                    <Label styleClass="caption" text="SELECTED CUSTOMER"/>
+                                    <Label fx:id="customerNameValue" styleClass="row-title-bold" text="Walk-in Customer"/>
+                                </VBox>
+                                <VBox spacing="4">
+                                    <Label styleClass="caption" text="PHONE"/>
+                                    <Label fx:id="customerPhoneValue" styleClass="row-title" text="-"/>
+                                </VBox>
+                                <Button fx:id="walkInCustomerButton" styleClass="btn-secondary, btn-sm" text="Use Walk-in Customer">
+                                    <graphic><SVGPath styleClass="icon-gray" content="M6 6l12 12M18 6L6 18" scaleX="0.7" scaleY="0.7"/></graphic></Button>
+                            </VBox>
+
+                            <!-- Product search -->
+                            <VBox styleClass="card" spacing="12" GridPane.columnIndex="1" GridPane.valignment="TOP">
+                                <HBox alignment="CENTER_LEFT" spacing="10">
+                                    <StackPane styleClass="tile-blue" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></StackPane>
+                                    <VBox HBox.hgrow="ALWAYS" spacing="2">
+                                        <Label styleClass="card-title" text="Add Products"/>
+                                        <Label styleClass="muted" text="Only active products are listed. Out-of-stock products cannot be added."/>
+                                    </VBox>
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT" spacing="12">
+                                    <HBox styleClass="search-box" alignment="CENTER_LEFT" spacing="8" prefHeight="48" HBox.hgrow="ALWAYS">
+                                        <SVGPath styleClass="icon-gray" content="M21 21l-5-5" scaleX="0.8" scaleY="0.8"/>
+                                        <TextField fx:id="productSearchField" styleClass="search-field" promptText="Search product by name or barcode..." HBox.hgrow="ALWAYS"/>
+                                    </HBox>
+                                    <Button fx:id="addProductButton" styleClass="btn-primary" text="Add Product" prefHeight="48">
+                                        <graphic><SVGPath styleClass="icon-white" content="M12 5v14M5 12h14"/></graphic></Button>
+                                </HBox>
+                                <TableView fx:id="productResultsTable" styleClass="tx-table" fixedCellSize="44" prefHeight="172" minHeight="172">
+                                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                                    <placeholder>
+                                        <VBox fx:id="productResultsEmptyState" alignment="CENTER" spacing="6">
+                                            <Label styleClass="row-title-bold" text="No products to show"/>
+                                            <Label styleClass="muted" text="Search by name or scan a barcode to find products."/>
+                                        </VBox>
+                                    </placeholder>
+                                    <columns>
+                                        <TableColumn fx:id="resultProductNameCol" text="PRODUCT" sortable="false" prefWidth="240"/>
+                                        <TableColumn fx:id="resultBarcodeCol" text="BARCODE" sortable="false" prefWidth="140"/>
+                                        <TableColumn fx:id="resultPriceCol" styleClass="col-right" text="PRICE" sortable="false" prefWidth="100"/>
+                                        <TableColumn fx:id="resultStockCol" styleClass="col-right" text="IN STOCK" sortable="false" prefWidth="100"/>
+                                        <TableColumn fx:id="resultActionsCol" text="ADD" sortable="false" prefWidth="70"/>
+                                    </columns>
+                                </TableView>
+                            </VBox>
+                        </GridPane>
+
+                        <!-- Order items -->
+                        <VBox styleClass="card-flush">
+                            <HBox alignment="CENTER_LEFT" styleClass="card-head">
+                                <Label styleClass="card-title" text="Order Items" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                <Label fx:id="orderItemCountLabel" styleClass="muted" text="0 items"/>
+                            </HBox>
+                            <TableView fx:id="orderItemsTable" styleClass="tx-table" fixedCellSize="44" prefHeight="264" minHeight="264">
+                                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                                <!-- Empty state: shown automatically while the cart is empty -->
+                                <placeholder>
+                                    <VBox fx:id="orderItemsEmptyState" alignment="CENTER" spacing="8">
+                                        <StackPane styleClass="tile-gray" prefWidth="56" prefHeight="56" minWidth="56" minHeight="56" maxWidth="56" maxHeight="56">
+                                            <SVGPath styleClass="icon" content="M3 4h2l2 12h11l2-8H6M9 20h.01M17 20h.01"/>
+                                        </StackPane>
+                                        <Label styleClass="row-title-bold" text="No products added yet"/>
+                                        <Label styleClass="muted" text="Search for a product above and add it to this invoice."/>
+                                    </VBox>
+                                </placeholder>
+                                <columns>
+                                    <TableColumn fx:id="itemProductCol" text="PRODUCT" sortable="false" prefWidth="230"/>
+                                    <TableColumn fx:id="itemBarcodeCol" text="BARCODE" sortable="false" prefWidth="130"/>
+                                    <TableColumn fx:id="itemAvailableStockCol" styleClass="col-right" text="AVAILABLE STOCK" sortable="false" prefWidth="130"/>
+                                    <TableColumn fx:id="itemQuantityCol" styleClass="col-right" text="QUANTITY" sortable="false" prefWidth="110"/>
+                                    <TableColumn fx:id="itemUnitPriceCol" styleClass="col-right" text="UNIT PRICE" sortable="false" prefWidth="110"/>
+                                    <TableColumn fx:id="itemDiscountCol" styleClass="col-right" text="DISCOUNT" sortable="false" prefWidth="110"/>
+                                    <TableColumn fx:id="itemLineTotalCol" styleClass="col-right" text="LINE TOTAL" sortable="false" prefWidth="120"/>
+                                    <TableColumn fx:id="itemActionsCol" text="ACTIONS" sortable="false" prefWidth="80"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
+
+                        <!-- Row 2: payment (3) + order summary and actions (2) -->
+                        <GridPane hgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="60"/><ColumnConstraints percentWidth="40"/>
+                            </columnConstraints>
+
+                            <!-- Payment -->
+                            <VBox styleClass="card" spacing="12" GridPane.columnIndex="0" GridPane.valignment="TOP">
+                                <HBox alignment="CENTER_LEFT" spacing="10">
+                                    <StackPane styleClass="tile-indigo" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M2 6h20v12H2zM2 10h20"/></StackPane>
+                                    <VBox HBox.hgrow="ALWAYS" spacing="2">
+                                        <Label styleClass="card-title" text="Payment"/>
+                                        <Label styleClass="muted" text="Add one or more payments. A held sale needs no payment."/>
+                                    </VBox>
+                                </HBox>
+                                <HBox alignment="BOTTOM_LEFT" spacing="12">
+                                    <VBox spacing="6">
+                                        <Label styleClass="field-label" text="Payment method"/>
+                                        <ComboBox fx:id="paymentMethodCombo" styleClass="form-combo" promptText="Select method" prefWidth="170">
+                                            <items>
+                                                <FXCollections fx:factory="observableArrayList">
+                                                    <String fx:value="Cash"/>
+                                                    <String fx:value="Card"/>
+                                                    <String fx:value="Mobile"/>
+                                                    <String fx:value="Other"/>
+                                                </FXCollections>
+                                            </items>
+                                        </ComboBox>
+                                    </VBox>
+                                    <VBox spacing="6" HBox.hgrow="ALWAYS">
+                                        <Label styleClass="field-label" text="Amount"/>
+                                        <TextField fx:id="paymentAmountField" styleClass="form-field" promptText="0.00"/>
+                                    </VBox>
+                                    <Button fx:id="payRemainingButton" styleClass="btn-ghost" text="Fill remaining"/>
+                                    <Button fx:id="addPaymentButton" styleClass="btn-secondary" text="Add Payment">
+                                        <graphic><SVGPath styleClass="icon-gray" content="M12 5v14M5 12h14"/></graphic></Button>
+                                </HBox>
+                                <TableView fx:id="paymentEntriesTable" styleClass="tx-table" fixedCellSize="44" prefHeight="172" minHeight="172">
+                                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                                    <placeholder>
+                                        <VBox fx:id="paymentEntriesEmptyState" alignment="CENTER" spacing="6">
+                                            <Label styleClass="row-title-bold" text="No payments added"/>
+                                            <Label styleClass="muted" text="Add a payment to complete the sale, or hold it without payment."/>
+                                        </VBox>
+                                    </placeholder>
+                                    <columns>
+                                        <TableColumn fx:id="entryMethodCol" text="PAYMENT METHOD" sortable="false" prefWidth="220"/>
+                                        <TableColumn fx:id="entryAmountCol" styleClass="col-right" text="PAYMENT AMOUNT" sortable="false" prefWidth="180"/>
+                                        <TableColumn fx:id="entryActionsCol" text="ACTIONS" sortable="false" prefWidth="80"/>
+                                    </columns>
+                                </TableView>
+                            </VBox>
+
+                            <!-- Order summary + actions -->
+                            <VBox styleClass="card" spacing="12" GridPane.columnIndex="1" GridPane.valignment="TOP">
+                                <Label styleClass="card-title" text="Order Summary"/>
+                                <HBox alignment="CENTER_LEFT">
+                                    <Label styleClass="muted" text="Invoice number" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                    <Label fx:id="invoiceNumberPreviewLabel" styleClass="row-title" text="Generated on save"/>
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT">
+                                    <Label styleClass="muted" text="Cashier" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                    <Label fx:id="cashierNameValue" styleClass="row-title" text="-"/>
+                                </HBox>
+                                <Separator/>
+                                <HBox alignment="CENTER_LEFT">
+                                    <Label styleClass="muted" text="Subtotal" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                    <Label fx:id="subtotalValue" styleClass="row-title" text="EGP 0.00"/>
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT" spacing="8">
+                                    <Label styleClass="muted" text="Discount (amount)" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                    <TextField fx:id="invoiceDiscountField" styleClass="form-field" promptText="0.00" prefWidth="110" maxWidth="110" alignment="CENTER_RIGHT"/>
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT" spacing="6">
+                                    <Label styleClass="muted" text="Tax"/>
+                                    <Label fx:id="taxRateLabel" styleClass="muted" text="(14%)" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                    <Label fx:id="taxValue" styleClass="row-title" text="EGP 0.00"/>
+                                </HBox>
+                                <Separator/>
+                                <VBox spacing="6">
+                                    <Label styleClass="caption" text="GRAND TOTAL"/>
+                                    <HBox alignment="BOTTOM_LEFT" spacing="6"><Label fx:id="currencyLabel" styleClass="kpi-unit" text="EGP"/><Label fx:id="grandTotalValue" styleClass="kpi-value" text="0.00"/></HBox>
+                                </VBox>
+                                <Separator/>
+                                <HBox alignment="CENTER_LEFT">
+                                    <Label styleClass="muted" text="Total paid" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                    <Label fx:id="totalPaidValue" styleClass="row-title" text="EGP 0.00"/>
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT">
+                                    <Label styleClass="muted" text="Remaining" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                    <Label fx:id="remainingValue" styleClass="row-title-bold" text="EGP 0.00"/>
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT">
+                                    <Label styleClass="muted" text="Change (not stored)" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                    <Label fx:id="changeValue" styleClass="row-title" text="EGP 0.00"/>
+                                </HBox>
+
+                                <Label fx:id="saleErrorLabel" styleClass="text-red" wrapText="true" visible="false" managed="false"/>
+
+                                <!-- Bottom actions -->
+                                <HBox spacing="12">
+                                    <Button fx:id="holdSaleButton" styleClass="btn-secondary" text="Hold Sale" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                                        <graphic><SVGPath styleClass="icon-gray" content="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2"/></graphic></Button>
+                                    <Button fx:id="completeSaleButton" styleClass="btn-primary" text="Complete Sale" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                                        <graphic><SVGPath styleClass="icon-white" content="M5 13l4 4L19 7"/></graphic></Button>
+                                </HBox>
+                                <Label fx:id="completeSaleHintLabel" styleClass="muted" wrapText="true"
+                                       text="Complete Sale finalises the invoice, records the payments and deducts stock. Hold Sale saves it as held without payment."/>
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+                </ScrollPane>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>

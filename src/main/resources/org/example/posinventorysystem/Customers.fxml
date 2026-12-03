@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!-- Customers page. GUI only; set the controller in Scene Builder.
+     DB mapping: customer (customer_id, customer_name, phone, address, deleted_at).
+     STATUS column is derived from deleted_at (not stored as its own column):
+        deleted_at IS NULL     -> "Active"    (badge-green)
+        deleted_at IS NOT NULL -> "Inactive"  (badge-gray)
+     NULLABLE COLUMNS: phone and address may be NULL (e.g. Walk-in Customer). This is valid data, not an error.
+        The controller's cell factories should show "-" (muted) for a NULL/blank phone or address.
+        Search by phone must therefore tolerate NULL phone values.
+     SUMMARY CARDS (values set by the controller): Total / Active / Inactive customers, counted from the same rule.
+     ACTIONS cells (built by the controller): three Buttons with styleClass "icon-button":
+        view   = SVGPath styleClass "icon-gray" content "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z"
+        edit   = SVGPath styleClass "icon-gray" content "M4 20h4L19 9l-4-4L4 16z"
+        delete = SVGPath styleClass "icon-red"  content "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"
+     Sample rows (from pos_inventory_seed.sql) (customer_id | customer_name | phone | address | deleted_at -> status):
+        1 | Walk-in Customer | NULL        | NULL                           | NULL -> Active   (shown as "-" / "-")
+        2 | Mariam Adel      | 01234567890 | 15 Mohandessin St, Giza, Egypt | NULL -> Active
+        3 | Omar Khaled      | 01555123456 | 3 Heliopolis Ave, Cairo, Egypt | NULL -> Active
+        4 | Nourhan Sameh    | 01099988776 | 9 Maadi Corniche, Cairo, Egypt | NULL -> Active
+     Summary for the sample rows: Total 4, Active 4, Inactive 0. -->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            stylesheets="@Dashboard.css, @pages.css"
+            styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
+
+    <!-- ============ SIDEBAR (shared) ============ -->
+    <left>
+        <fx:include fx:id="sidebar" source="Sidebar.fxml"/>
+    </left>
+
+    <!-- ============ MAIN AREA ============ -->
+    <center>
+        <BorderPane>
+            <top>
+                <fx:include fx:id="topbar" source="Topbar.fxml"/>
+            </top>
+
+            <center>
+                <ScrollPane styleClass="content-scroll" fitToWidth="true" hbarPolicy="NEVER">
+                    <VBox styleClass="content" spacing="16" minWidth="984" maxWidth="1560">
+                        <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+                        <!-- Page header + actions -->
+                        <HBox alignment="BOTTOM_LEFT">
+                            <VBox HBox.hgrow="ALWAYS" spacing="4">
+                                <Label styleClass="page-title" text="Customers"/>
+                                <Label fx:id="customersSubtitleLabel" styleClass="muted" text="Manage your customers and their information."/>
+                            </VBox>
+                            <HBox spacing="8">
+                                <Button fx:id="addCustomerButton" styleClass="btn-primary" text="Add Customer">
+                                    <graphic><SVGPath styleClass="icon-white" content="M12 5v14M5 12h14"/></graphic></Button>
+                            </HBox>
+                        </HBox>
+
+                        <!-- Summary cards: 3 equal columns -->
+                        <GridPane hgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="33.33"/><ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.34"/>
+                            </columnConstraints>
+                            <HBox styleClass="card" GridPane.columnIndex="0">
+                                <VBox HBox.hgrow="ALWAYS" spacing="6">
+                                    <Label styleClass="caption" text="TOTAL CUSTOMERS"/>
+                                    <HBox alignment="BOTTOM_LEFT" spacing="6"><Label fx:id="totalCustomersValue" styleClass="kpi-value" text="4"/></HBox>
+                                    <Label styleClass="muted" text="All registered customers"/>
+                                </VBox>
+                                <StackPane styleClass="tile-blue" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M16 19v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3 3 0 100-6 3 3 0 000 6zM20 19v-1a3 3 0 00-2-2.8"/></StackPane>
+                            </HBox>
+                            <HBox styleClass="card" GridPane.columnIndex="1">
+                                <VBox HBox.hgrow="ALWAYS" spacing="6">
+                                    <Label styleClass="caption" text="ACTIVE CUSTOMERS"/>
+                                    <HBox alignment="BOTTOM_LEFT" spacing="6"><Label fx:id="activeCustomersValue" styleClass="kpi-value" text="4"/></HBox>
+                                    <Label styleClass="muted" text="Currently active"/>
+                                </VBox>
+                                <StackPane styleClass="tile-green" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M5 13l4 4L19 7"/></StackPane>
+                            </HBox>
+                            <HBox styleClass="card" GridPane.columnIndex="2">
+                                <VBox HBox.hgrow="ALWAYS" spacing="6">
+                                    <Label styleClass="caption" text="INACTIVE CUSTOMERS"/>
+                                    <HBox alignment="BOTTOM_LEFT" spacing="6"><Label fx:id="inactiveCustomersValue" styleClass="kpi-value" text="0"/></HBox>
+                                    <Label styleClass="muted" text="Deactivated customers"/>
+                                </VBox>
+                                <StackPane styleClass="tile-gray" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M12 21a9 9 0 100-18 9 9 0 000 18zM5.6 5.6l12.8 12.8"/></StackPane>
+                            </HBox>
+                        </GridPane>
+
+                        <!-- Filters + table -->
+                        <VBox styleClass="card-flush">
+                            <HBox styleClass="filter-bar" alignment="CENTER_LEFT" spacing="12">
+                                <HBox styleClass="search-box" alignment="CENTER_LEFT" spacing="8" prefWidth="340" maxWidth="340" prefHeight="40">
+                                    <SVGPath styleClass="icon-gray" content="M21 21l-5-5" scaleX="0.8" scaleY="0.8"/>
+                                    <TextField fx:id="customerSearchField" styleClass="search-field" promptText="Search by name or phone" HBox.hgrow="ALWAYS"/>
+                                </HBox>
+                                <ComboBox fx:id="statusFilterCombo" styleClass="form-combo" promptText="All statuses" prefWidth="170"/>
+                                <Button fx:id="clearFiltersButton" styleClass="btn-ghost" text="Clear filters">
+                                    <graphic><SVGPath styleClass="icon-gray" content="M6 6l12 12M18 6L6 18" scaleX="0.7" scaleY="0.7"/></graphic></Button>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="customerCountLabel" styleClass="muted" text="4 customers"/>
+                            </HBox>
+
+                            <TableView fx:id="customersTable" styleClass="tx-table" fixedCellSize="44" prefHeight="482" minHeight="482">
+                                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                                <!-- Empty state: shown automatically when the table has no rows -->
+                                <placeholder>
+                                    <VBox fx:id="customersEmptyState" alignment="CENTER" spacing="8">
+                                        <StackPane styleClass="tile-gray" prefWidth="56" prefHeight="56" minWidth="56" minHeight="56" maxWidth="56" maxHeight="56">
+                                            <SVGPath styleClass="icon" content="M16 19v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3 3 0 100-6 3 3 0 000 6zM20 19v-1a3 3 0 00-2-2.8"/>
+                                        </StackPane>
+                                        <Label styleClass="row-title-bold" text="No customers found"/>
+                                        <Label styleClass="muted" text="Add a customer or change your search and filters."/>
+                                    </VBox>
+                                </placeholder>
+                                <columns>
+                                    <TableColumn fx:id="customerIdCol" text="CUSTOMER ID" sortable="false" prefWidth="110"/>
+                                    <TableColumn fx:id="customerNameCol" text="CUSTOMER NAME" sortable="false" prefWidth="240"/>
+                                    <TableColumn fx:id="phoneCol" text="PHONE" sortable="false" prefWidth="150"/>
+                                    <TableColumn fx:id="addressCol" text="ADDRESS" sortable="false" prefWidth="290"/>
+                                    <TableColumn fx:id="statusCol" text="STATUS" sortable="false" prefWidth="100"/>
+                                    <TableColumn fx:id="actionsCol" text="ACTIONS" sortable="false" prefWidth="132"/>
+                                </columns>
+                            </TableView>
+
+                            <HBox styleClass="table-footer" alignment="CENTER_LEFT" spacing="8">
+                                <Label fx:id="pageInfoLabel" styleClass="muted" text="Showing 1–4 of 4 customers"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button fx:id="prevPageButton" styleClass="btn-secondary, btn-sm" text="Previous" disable="true"/>
+                                <Button fx:id="nextPageButton" styleClass="btn-secondary, btn-sm" text="Next" disable="true"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                </ScrollPane>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>

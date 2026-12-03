@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!-- Sales History page (sidebar item: navSalesHistory). GUI only; set the controller in Scene Builder.
+     DB mapping: sale (sale_id, invoice_no, sale_date, user_id, customer_id, subtotal, discount, tax, total, status, deleted_at)
+        + payment (sale_id, method, amount, payment_date) + user (full_name) + customer (customer_name).
+     COLUMNS (controller fills them; the table is empty in FXML):
+        INVOICE  = sale.invoice_no
+        DATE     = sale.sale_date, shown as "yyyy-MM-dd HH:mm"
+        CUSTOMER = customer.customer_name; customer_id NULL -> "Walk-in Customer".
+                   customer_id set but customer not found (soft-deleted, no lookup-by-id in the backend) -> "Unknown customer".
+        CASHIER  = user.full_name of sale.user_id
+        PAYMENT  = payment.method values of the sale (cash / card / mobile / other), shown capitalised;
+                   split payments joined with " + "; no payment rows (held) -> "-" (muted)
+        TOTAL    = sale.total, shown as "EGP 485.80" (right-aligned; the value stored in the DB, never recomputed)
+        STATUS   = sale.status: completed -> badge-green "Completed", held -> badge-amber "Held",
+                   refunded -> badge-gray "Refunded", cancelled -> badge-red "Cancelled"
+        Subtotal / Discount / Tax are intentionally NOT table columns; they belong to SaleDetails.fxml.
+     ACTIONS cells (built by the controller): Buttons with styleClass "icon-button":
+        view   = SVGPath styleClass "icon-gray" content "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z"
+                 (every row; opens SaleDetails.fxml, read-only)
+        return = SVGPath styleClass "icon-gray" content "M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"       (completed rows only)
+        refund = SVGPath styleClass "icon-red"  content "M12 3v18M17 7H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H7" (completed rows only)
+        Held / Refunded / Cancelled rows get View only. There is no Edit, Delete, Hold, Resume or Cancel action
+        (the backend has no service methods for them).
+     SUMMARY CARDS (values set by the controller, same status rules as the table):
+        Total Invoices = count of all rows; Completed = count status 'completed'; Held = count status 'held';
+        Completed Revenue = SUM(total) of completed sales only (held / refunded / cancelled excluded).
+     FILTERS: search (invoice no / customer name), status (All / Completed / Held / Refunded / Cancelled),
+        payment method (All / Cash / Card / Mobile / Other), From / To date (sale_date), Clear filters.
+        cashierFilterCombo is ADMIN-ONLY: the controller hides it (setVisible/setManaged false) for non-admin users.
+        The ComboBoxes are filled by the controller.
+     NAVIGATION: newSaleButton opens NewSale.fxml (the same page as sidebar item navPos).
+     Sample rows (from pos_inventory_seed.sql) (invoice_no | sale_date | customer | cashier | payment | total | status):
+        INV-2026-0001 | 2026-11-20 11:05 | Mariam Adel       | Youssef Tarek | Cash | 485.80 | Completed
+        INV-2026-0002 | 2026-11-21 16:40 | Walk-in Customer  | Youssef Tarek | Card | 741.00 | Completed   (customer_id 1)
+        INV-2026-0003 | 2026-11-22 13:20 | Omar Khaled       | Hana Mostafa  | Cash | 136.80 | Completed
+        INV-2026-0004 | 2026-11-23 10:00 | Walk-in Customer  | Hana Mostafa  | -    | 136.80 | Held        (customer_id NULL)
+     Summary for the sample rows: Total Invoices 4, Completed 3, Held 1, Completed Revenue EGP 1,363.60
+        (cash 622.60 + card 741.00).
+     KNOWN SEED DISCREPANCY (display as stored, do NOT correct): INV-2026-0001 stores tax 65.80 / total 485.80,
+        but 14% of 420.00 is 58.80 (total would be 478.80). The other three invoices are consistent.
+        Its row therefore shows EGP 485.80 and the Completed Revenue card includes 485.80.
+     BACKEND NOTE: SaleService has no full sales-list method for non-admins that returns names / sale_id; the controller
+        is responsible for joining names. No pagination exists, so the footer buttons stay disabled. -->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            stylesheets="@Dashboard.css, @pages.css"
+            styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
+
+    <!-- ============ SIDEBAR (shared) ============ -->
+    <left>
+        <fx:include fx:id="sidebar" source="Sidebar.fxml"/>
+    </left>
+
+    <!-- ============ MAIN AREA ============ -->
+    <center>
+        <BorderPane>
+            <top>
+                <fx:include fx:id="topbar" source="Topbar.fxml"/>
+            </top>
+
+            <center>
+                <ScrollPane styleClass="content-scroll" fitToWidth="true" hbarPolicy="NEVER">
+                    <VBox styleClass="content" spacing="16" minWidth="984" maxWidth="1560">
+                        <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+                        <!-- Page header + actions -->
+                        <HBox alignment="BOTTOM_LEFT">
+                            <VBox HBox.hgrow="ALWAYS" spacing="4">
+                                <Label styleClass="page-title" text="Sales History"/>
+                                <Label fx:id="salesSubtitleLabel" styleClass="muted" text="Review invoices, payments and sale statuses."/>
+                            </VBox>
+                            <HBox spacing="8">
+                                <Button fx:id="newSaleButton" styleClass="btn-primary" text="New Sale">
+                                    <graphic><SVGPath styleClass="icon-white" content="M12 5v14M5 12h14"/></graphic></Button>
+                            </HBox>
+                        </HBox>
+
+                        <!-- Summary cards: 4 equal columns -->
+                        <GridPane hgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="25"/><ColumnConstraints percentWidth="25"/>
+                                <ColumnConstraints percentWidth="25"/><ColumnConstraints percentWidth="25"/>
+                            </columnConstraints>
+                            <HBox styleClass="card" GridPane.columnIndex="0">
+                                <VBox HBox.hgrow="ALWAYS" spacing="6">
+                                    <Label styleClass="caption" text="TOTAL INVOICES"/>
+                                    <HBox alignment="BOTTOM_LEFT" spacing="6"><Label fx:id="totalInvoicesValue" styleClass="kpi-value" text="4"/></HBox>
+                                    <Label styleClass="muted" text="All invoices"/>
+                                </VBox>
+                                <StackPane styleClass="tile-blue" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></StackPane>
+                            </HBox>
+                            <HBox styleClass="card" GridPane.columnIndex="1">
+                                <VBox HBox.hgrow="ALWAYS" spacing="6">
+                                    <Label styleClass="caption" text="COMPLETED"/>
+                                    <HBox alignment="BOTTOM_LEFT" spacing="6"><Label fx:id="completedInvoicesValue" styleClass="kpi-value" text="3"/></HBox>
+                                    <Label styleClass="muted" text="Paid and finalised"/>
+                                </VBox>
+                                <StackPane styleClass="tile-green" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M5 13l4 4L19 7"/></StackPane>
+                            </HBox>
+                            <HBox styleClass="card" GridPane.columnIndex="2">
+                                <VBox HBox.hgrow="ALWAYS" spacing="6">
+                                    <Label styleClass="caption" text="COMPLETED REVENUE"/>
+                                    <HBox alignment="BOTTOM_LEFT" spacing="6"><Label styleClass="kpi-unit" text="EGP"/><Label fx:id="completedRevenueValue" styleClass="kpi-value" text="1,363.60"/></HBox>
+                                    <Label styleClass="muted" text="Completed invoices only"/>
+                                </VBox>
+                                <StackPane styleClass="tile-indigo" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M2 6h20v12H2z"/></StackPane>
+                            </HBox>
+                            <HBox styleClass="card" GridPane.columnIndex="3">
+                                <VBox HBox.hgrow="ALWAYS" spacing="6">
+                                    <Label styleClass="caption" text="HELD"/>
+                                    <HBox alignment="BOTTOM_LEFT" spacing="6"><Label fx:id="heldInvoicesValue" styleClass="kpi-value" text="1"/></HBox>
+                                    <Label styleClass="muted" text="Awaiting payment"/>
+                                </VBox>
+                                <StackPane styleClass="tile-amber" prefWidth="40" prefHeight="40" minWidth="40" maxHeight="40" alignment="CENTER"><SVGPath styleClass="icon" content="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2"/></StackPane>
+                            </HBox>
+                        </GridPane>
+
+                        <!-- Filters + table -->
+                        <VBox styleClass="card-flush">
+                            <!-- Two filter rows (6 controls do not fit one row at the 984 px minimum width) -->
+                            <VBox styleClass="filter-bar" spacing="12">
+                                <HBox alignment="CENTER_LEFT" spacing="12">
+                                    <HBox styleClass="search-box" alignment="CENTER_LEFT" spacing="8" prefWidth="340" maxWidth="340" prefHeight="40">
+                                        <SVGPath styleClass="icon-gray" content="M21 21l-5-5" scaleX="0.8" scaleY="0.8"/>
+                                        <TextField fx:id="saleSearchField" styleClass="search-field" promptText="Search by invoice no or customer" HBox.hgrow="ALWAYS"/>
+                                    </HBox>
+                                    <ComboBox fx:id="statusFilterCombo" styleClass="form-combo" promptText="All statuses" prefWidth="160"/>
+                                    <ComboBox fx:id="paymentFilterCombo" styleClass="form-combo" promptText="All payment methods" prefWidth="190"/>
+                                    <ComboBox fx:id="cashierFilterCombo" styleClass="form-combo" promptText="All cashiers" prefWidth="170"/>
+                                    <Region HBox.hgrow="ALWAYS"/>
+                                    <Label fx:id="saleCountLabel" styleClass="muted" text="4 invoices"/>
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT" spacing="12">
+                                    <Label styleClass="field-label" text="From"/>
+                                    <DatePicker fx:id="fromDatePicker" styleClass="form-date" promptText="yyyy-mm-dd" prefWidth="170"/>
+                                    <Label styleClass="field-label" text="To"/>
+                                    <DatePicker fx:id="toDatePicker" styleClass="form-date" promptText="yyyy-mm-dd" prefWidth="170"/>
+                                    <Button fx:id="clearFiltersButton" styleClass="btn-ghost" text="Clear filters">
+                                        <graphic><SVGPath styleClass="icon-gray" content="M6 6l12 12M18 6L6 18" scaleX="0.7" scaleY="0.7"/></graphic></Button>
+                                </HBox>
+                            </VBox>
+
+                            <TableView fx:id="salesTable" styleClass="tx-table" fixedCellSize="44" prefHeight="482" minHeight="482">
+                                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                                <!-- Empty state: shown automatically when the table has no rows -->
+                                <placeholder>
+                                    <VBox fx:id="salesEmptyState" alignment="CENTER" spacing="8">
+                                        <StackPane styleClass="tile-gray" prefWidth="56" prefHeight="56" minWidth="56" minHeight="56" maxWidth="56" maxHeight="56">
+                                            <SVGPath styleClass="icon" content="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>
+                                        </StackPane>
+                                        <Label styleClass="row-title-bold" text="No invoices found"/>
+                                        <Label styleClass="muted" text="Change your search and filters, or start a new sale."/>
+                                    </VBox>
+                                </placeholder>
+                                <columns>
+                                    <TableColumn fx:id="invoiceNoCol" text="INVOICE NUMBER" sortable="false" prefWidth="150"/>
+                                    <TableColumn fx:id="saleDateCol" text="DATE" sortable="false" prefWidth="150"/>
+                                    <TableColumn fx:id="customerCol" text="CUSTOMER" sortable="false" prefWidth="190"/>
+                                    <TableColumn fx:id="cashierCol" text="CASHIER" sortable="false" prefWidth="150"/>
+                                    <TableColumn fx:id="paymentCol" text="PAYMENT" sortable="false" prefWidth="110"/>
+                                    <TableColumn fx:id="totalCol" text="TOTAL" sortable="false" prefWidth="120"/>
+                                    <TableColumn fx:id="statusCol" text="STATUS" sortable="false" prefWidth="110"/>
+                                    <TableColumn fx:id="actionsCol" text="ACTIONS" sortable="false" prefWidth="132"/>
+                                </columns>
+                            </TableView>
+
+                            <HBox styleClass="table-footer" alignment="CENTER_LEFT" spacing="8">
+                                <Label fx:id="pageInfoLabel" styleClass="muted" text="Showing 1â€“4 of 4 invoices"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button fx:id="prevPageButton" styleClass="btn-secondary, btn-sm" text="Previous" disable="true"/>
+                                <Button fx:id="nextPageButton" styleClass="btn-secondary, btn-sm" text="Next" disable="true"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                </ScrollPane>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>

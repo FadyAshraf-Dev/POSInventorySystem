@@ -55,7 +55,7 @@
 .search-box { -fx-background-color: #F8FAFC; -fx-background-radius: 6; -fx-border-color: #CBD5E1; -fx-border-radius: 6; -fx-padding: 0 12; }
 .search-field, .search-field:focused { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-text-fill: #0F172A; -fx-prompt-text-fill: #64748B; }
 .kbd { -fx-font-size: 11px; -fx-background-color: white; -fx-border-color: #CBD5E1; -fx-border-radius: 4; -fx-background-radius: 4; -fx-padding: 1 6; }
-.bell-badge { -fx-background-color: #DC2626; -fx-background-radius: 99; -fx-text-fill: white; -fx-font-size: 10px; -fx-padding: 0 5; -fx-translate-x: 4; -fx-translate-y: -2; }
+.bell-badge { -fx-background-color: #DC2626; -fx-background-radius: 99; -fx-text-fill: white; -fx-font-size: 10px; -fx-padding: 0 5; -fx-translate-x: 2; -fx-translate-y: 2; }
 
 /* ----- Scroll + content ----- */
 .content-scroll, .content-scroll > .viewport { -fx-background-color: #F4F6FA; -fx-background: #F4F6FA; -fx-border-color: transparent; }

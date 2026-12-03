@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!--
+    Settings page — GUI only; no controller or persistence logic is included.
+    Database mapping follows setting table exactly:
+      setting_id (auto-generated; not editable), store_name, currency, tax_rate,
+      store_address, store_phone, store_email.
+    No extra preferences (theme, language, receipt settings, etc.) are assumed.
+-->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            stylesheets="@Dashboard.css, @pages.css"
+            styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
+
+    <left>
+        <fx:include fx:id="sidebar" source="Sidebar.fxml"/>
+    </left>
+
+    <center>
+        <BorderPane>
+            <top>
+                <fx:include fx:id="topbar" source="Topbar.fxml"/>
+            </top>
+
+            <center>
+                <ScrollPane styleClass="content-scroll" fitToWidth="true" hbarPolicy="NEVER">
+                    <VBox styleClass="content" spacing="16" minWidth="984" maxWidth="1560">
+                        <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+                        <!-- Page heading -->
+                        <VBox spacing="4">
+                            <Label styleClass="page-title" text="Settings"/>
+                            <Label styleClass="muted" text="Manage your store information and basic configuration"/>
+                        </VBox>
+
+                        <!-- Store information -->
+                        <VBox styleClass="card" spacing="18">
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <StackPane styleClass="tile-blue" prefWidth="40" prefHeight="40"
+                                           minWidth="40" minHeight="40" maxWidth="40" maxHeight="40">
+                                    <SVGPath styleClass="icon" content="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h.01M15 9h.01"/>
+                                </StackPane>
+                                <VBox spacing="2">
+                                    <Label styleClass="card-title" text="Store Information"/>
+                                    <Label styleClass="muted" text="Update the contact details displayed for your store"/>
+                                </VBox>
+                            </HBox>
+
+                            <GridPane hgap="16" vgap="14">
+                                <columnConstraints>
+                                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                                </columnConstraints>
+                                <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                    <Label styleClass="field-label" text="Store Name *"/>
+                                    <TextField fx:id="storeNameField" styleClass="form-field"
+                                               promptText="Enter store name"/>
+                                </VBox>
+                                <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                    <Label styleClass="field-label" text="Store Email"/>
+                                    <TextField fx:id="storeEmailField" styleClass="form-field"
+                                               promptText="e.g. contact@store.com"/>
+                                </VBox>
+                                <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                    <Label styleClass="field-label" text="Store Phone"/>
+                                    <TextField fx:id="storePhoneField" styleClass="form-field"
+                                               promptText="Enter phone number"/>
+                                </VBox>
+                                <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                    <Label styleClass="field-label" text="Store Address"/>
+                                    <TextField fx:id="storeAddressField" styleClass="form-field"
+                                               promptText="Enter store address"/>
+                                </VBox>
+                            </GridPane>
+                        </VBox>
+
+                        <!-- Currency and tax configuration -->
+                        <VBox styleClass="card" spacing="18">
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <StackPane styleClass="tile-green" prefWidth="40" prefHeight="40"
+                                           minWidth="40" minHeight="40" maxWidth="40" maxHeight="40">
+                                    <SVGPath styleClass="icon" content="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+                                </StackPane>
+                                <VBox spacing="2">
+                                    <Label styleClass="card-title" text="Currency &amp; Tax"/>
+                                    <Label styleClass="muted" text="Set the currency and tax rate used in store transactions"/>
+                                </VBox>
+                            </HBox>
+
+                            <GridPane hgap="16" vgap="14">
+                                <columnConstraints>
+                                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                                </columnConstraints>
+                                <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                    <Label styleClass="field-label" text="Currency *"/>
+                                    <ComboBox fx:id="currencyCombo" styleClass="form-combo"
+                                              promptText="Select currency" maxWidth="Infinity"/>
+                                    <Label styleClass="muted" text="Currency options are supplied by the application."/>
+                                </VBox>
+                                <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                    <Label styleClass="field-label" text="Tax Rate (%) *"/>
+                                    <TextField fx:id="taxRateField" styleClass="form-field"
+                                               promptText="e.g. 14.00"/>
+                                    <Label styleClass="muted" text="Enter a value from 0 to 100."/>
+                                </VBox>
+                            </GridPane>
+                        </VBox>
+
+                        <!-- Validation / feedback -->
+                        <Label fx:id="settingsMessageLabel" styleClass="text-red" text=""
+                               visible="false" managed="false" wrapText="true"/>
+
+                        <!-- Actions -->
+                        <HBox alignment="CENTER_RIGHT" spacing="8">
+                            <Button fx:id="resetSettingsButton" styleClass="btn-secondary" text="Reset Changes"/>
+                            <Button fx:id="saveSettingsButton" styleClass="btn-primary" text="Save Settings">
+                                <graphic>
+                                    <SVGPath styleClass="icon-white" content="M5 3h12l4 4v14H3V3zM7 3v6h10V3M7 21v-7h10v7"/>
+                                </graphic>
+                            </Button>
+                        </HBox>
+                    </VBox>
+                </ScrollPane>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!-- Add / Edit / View Supplier dialog (open it as a modal Stage from the Suppliers page).
+     DB mapping: supplier (supplier_name, phone, address). supplier_id is auto-generated and deleted_at drives the
+     Status shown on the Suppliers page, so neither is shown here. There is no email field.
+     The file is saved in the ADD state. The controller switches modes by changing the nodes below:
+
+       ADD   formTitleLabel "Add Supplier"      formSubtitleLabel "Fill in the supplier details below"
+             fields empty and editable; Save visible; Cancel text "Cancel"
+       EDIT  formTitleLabel "Edit Supplier"     formSubtitleLabel "Update the supplier details below"
+             fields filled and editable; Save visible; Cancel text "Cancel"
+       VIEW  formTitleLabel "Supplier Details"  formSubtitleLabel "Read-only view of this supplier"
+             fields filled and setEditable(false) (pages.css greys them via the :readonly state);
+             hide Save (visible + managed = false); Cancel text "Close";
+             hide requiredHintLabel and the three *RequiredMark labels (visible + managed = false)
+
+     VALIDATION (GUI rules; the controller shows the matching *ErrorLabel and adds the style class "field-invalid"
+     to the field, and removes both when the value is fixed). All three DB columns are optional in the schema,
+     but this form requires them:
+        supplier name : required (not blank)
+        phone         : required, then a format check, suggested pattern: after removing spaces, dashes and
+                        parentheses it must match  ^\+?\d{7,15}$   (e.g. 01012345678 or +20 10 1234 5678)
+        address       : required (not blank)
+     formErrorLabel is the general message line (same as the other forms), e.g. for a failed save. -->
+<VBox styleClass="dialog" prefWidth="480" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      stylesheets="@Dashboard.css, @pages.css">
+
+    <HBox styleClass="dialog-head" alignment="CENTER_LEFT">
+        <VBox HBox.hgrow="ALWAYS" spacing="2">
+            <Label fx:id="formTitleLabel" styleClass="card-title" text="Add Supplier"/>
+            <Label fx:id="formSubtitleLabel" styleClass="muted" text="Fill in the supplier details below"/>
+        </VBox>
+        <Button fx:id="closeFormButton" styleClass="icon-button" prefWidth="36" prefHeight="36">
+            <graphic><SVGPath styleClass="icon-gray" content="M6 6l12 12M18 6L6 18"/></graphic></Button>
+    </HBox>
+
+    <VBox styleClass="dialog-body" spacing="16">
+        <!-- Supplier name -->
+        <VBox spacing="6">
+            <HBox alignment="CENTER_LEFT" spacing="3">
+                <Label styleClass="field-label" text="Supplier name"/>
+                <Label fx:id="nameRequiredMark" styleClass="text-red" text="*"/>
+            </HBox>
+            <TextField fx:id="supplierNameField" styleClass="form-field" promptText="e.g. Delta Textiles Co."/>
+            <Label fx:id="nameErrorLabel" styleClass="text-red" text="Supplier name is required" visible="false" managed="false"/>
+        </VBox>
+
+        <!-- Phone -->
+        <VBox spacing="6">
+            <HBox alignment="CENTER_LEFT" spacing="3">
+                <Label styleClass="field-label" text="Phone"/>
+                <Label fx:id="phoneRequiredMark" styleClass="text-red" text="*"/>
+            </HBox>
+            <TextField fx:id="phoneField" styleClass="form-field" promptText="e.g. 01012345678"/>
+            <!-- Controller sets the text: "Phone is required" or "Enter a valid phone number (e.g. 01012345678)" -->
+            <Label fx:id="phoneErrorLabel" styleClass="text-red" text="Phone is required" visible="false" managed="false"/>
+        </VBox>
+
+        <!-- Address -->
+        <VBox spacing="6">
+            <HBox alignment="CENTER_LEFT" spacing="3">
+                <Label styleClass="field-label" text="Address"/>
+                <Label fx:id="addressRequiredMark" styleClass="text-red" text="*"/>
+            </HBox>
+            <TextArea fx:id="addressArea" styleClass="form-area" promptText="e.g. 45 Industrial Zone, 6th of October City, Egypt"
+                      wrapText="true" prefRowCount="3" prefHeight="88" minHeight="88"/>
+            <Label fx:id="addressErrorLabel" styleClass="text-red" text="Address is required" visible="false" managed="false"/>
+        </VBox>
+
+        <Label fx:id="requiredHintLabel" styleClass="muted" text="Fields marked with * are required."/>
+
+        <!-- General message (controller sets text and visibility) -->
+        <Label fx:id="formErrorLabel" styleClass="text-red" text="" visible="false" managed="false"/>
+    </VBox>
+
+    <HBox styleClass="dialog-foot" alignment="CENTER_RIGHT" spacing="8">
+        <Button fx:id="cancelSupplierButton" styleClass="btn-secondary" text="Cancel"/>
+        <Button fx:id="saveSupplierButton" styleClass="btn-primary" text="Save Supplier"/>
+    </HBox>
+</VBox>
