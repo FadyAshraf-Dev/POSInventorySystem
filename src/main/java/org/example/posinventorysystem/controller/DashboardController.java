@@ -12,8 +12,8 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
 import org.example.posinventorysystem.app.AppContext;
-import org.example.posinventorysystem.app.Navigator;
-import org.example.posinventorysystem.app.View;
+import org.example.posinventorysystem.navigation.Navigator;
+import org.example.posinventorysystem.navigation.View;
 import org.example.posinventorysystem.model.Product;
 import org.example.posinventorysystem.repo.ReportRepository.DailySales;
 import org.example.posinventorysystem.repo.ReportRepository.ProfitSummary;
@@ -23,8 +23,8 @@ import org.example.posinventorysystem.service.ReportService;
 import org.example.posinventorysystem.service.dto.DashboardSummary;
 import org.example.posinventorysystem.service.dto.SaleReportRow;
 import org.example.posinventorysystem.service.dto.SalesFilter;
-import org.example.posinventorysystem.ui.Async;
-import org.example.posinventorysystem.ui.Ui;
+import org.example.posinventorysystem.navigation.Async;
+import org.example.posinventorysystem.navigation.Ui;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -103,7 +103,8 @@ public class DashboardController extends PageController {
         LocalDate today = LocalDate.now();
         LocalDate monthStart = today.withDayOfMonth(1);
         LocalDate prevStart = monthStart.minusMonths(1);
-        LocalDate prevEnd = monthStart.minusDays(1);
+        // Compare like-for-like elapsed periods, not (for example) 7 days against 30 days.
+        LocalDate prevEnd = prevStart.withDayOfMonth(Math.min(today.getDayOfMonth(), prevStart.lengthOfMonth()));
         record Data(DashboardSummary summary, BigDecimal monthSales, BigDecimal prevSales, ProfitSummary monthProfit,
                     ProfitSummary prevProfit, long monthOrders, long prevOrders, int products,
                     List<SaleReportRow> latest) { }
