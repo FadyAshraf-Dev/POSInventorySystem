@@ -8,15 +8,15 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.util.Duration;
 import org.example.posinventorysystem.app.AppContext;
-import org.example.posinventorysystem.app.Navigator;
-import org.example.posinventorysystem.app.View;
+import org.example.posinventorysystem.navigation.Navigator;
+import org.example.posinventorysystem.navigation.View;
 import org.example.posinventorysystem.model.Customer;
 import org.example.posinventorysystem.model.Product;
 import org.example.posinventorysystem.service.CurrentUser;
 import org.example.posinventorysystem.service.dto.CartLine;
 import org.example.posinventorysystem.service.dto.CheckoutRequest;
 import org.example.posinventorysystem.service.dto.PaymentLine;
-import org.example.posinventorysystem.ui.*;
+import org.example.posinventorysystem.navigation.*;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -62,6 +62,8 @@ public class NewSaleController extends PageController {
     private final ObservableList<PaymentLine> payments = FXCollections.observableArrayList();
     private FilteredList<Customer> customerItems;
     private boolean settingCustomer;
+    private String displayedProductSearchTerm = "";
+    private long productSearchVersion;
     private final PauseTransition searchDelay = new PauseTransition(Duration.millis(250));
     private BigDecimal total = BigDecimal.ZERO;
 
@@ -79,12 +81,25 @@ public class NewSaleController extends PageController {
         // --- customer (editable combo) ---
         customerCombo.setConverter(new javafx.util.StringConverter<>() {
             @Override public String toString(Customer c) { return c == null ? "" : c.getCustomerName(); }
-            @Override public Customer fromString(String s) { return customerCombo.getValue(); }
+            @Override public Customer fromString(String s) {
+                if (customerItems == null || s == null || s.isBlank()) return null;
+                return customerItems.stream().filter(c -> c.getCustomerName().equalsIgnoreCase(s.trim()))
+                        .findFirst().orElse(null);
+            }
         });
         customerCombo.getEditor().textProperty().addListener((o, old, text) -> {
             if (settingCustomer || customerItems == null) return;
             Customer sel = customerCombo.getValue();
-            if (sel != null && sel.getCustomerName().equals(text)) return;
+            if (sel != null && sel.getCustomerName().equalsIgnoreCase(text == null ? "" : text.trim())) return;
+            // Typing a different customer must never leave the previous customer's ID selected.
+            // Preserve the text because clearing an editable ComboBox value can reset its editor.
+            if (sel != null) {
+                String editorText = text == null ? "" : text;
+                settingCustomer = true;
+                customerCombo.setValue(null);
+                customerCombo.getEditor().setText(editorText);
+                settingCustomer = false;
+            }
             String t = text == null ? "" : text.trim().toLowerCase();
             customerItems.setPredicate(c -> t.isEmpty() || c.getCustomerName().toLowerCase().contains(t)
                     || (c.getPhone() != null && c.getPhone().contains(t)));
@@ -113,7 +128,10 @@ public class NewSaleController extends PageController {
             return List.of(add);
         });
         searchDelay.setOnFinished(e -> search());
-        productSearchField.textProperty().addListener((o, a, b) -> searchDelay.playFromStart());
+        productSearchField.textProperty().addListener((o, a, b) -> {
+            productResultsTable.getSelectionModel().clearSelection();
+            searchDelay.playFromStart();
+        });
         productSearchField.setOnAction(e -> scan());
         addProductButton.setOnAction(e -> addSelectedProduct());
         productResultsTable.setRowFactory(tv -> {
@@ -202,12 +220,14 @@ public class NewSaleController extends PageController {
 
     private void search() {
         String term = productSearchField.getText() == null ? "" : productSearchField.getText().trim();
+        long requestVersion = ++productSearchVersion;
         Async.run(() -> AppContext.get().products.search(term), list -> {
-            // the search box may have changed while the query ran
+            // The search box or an explicit barcode scan may have superseded this request.
             String now = productSearchField.getText() == null ? "" : productSearchField.getText().trim();
-            if (!now.equals(term)) return;
+            if (requestVersion != productSearchVersion || !now.equals(term)) return;
             productResultsTable.setItems(FXCollections.observableArrayList(
                     list.stream().filter(Product::isActive).limit(60).toList()));
+            displayedProductSearchTerm = term;
         }, err -> { });
     }
 
@@ -219,8 +239,8 @@ public class NewSaleController extends PageController {
         Product p = productResultsTable.getSelectionModel().getSelectedItem();
         if (p == null) {
             List<Product> results = productResultsTable.getItems();
-            boolean typed = productSearchField.getText() != null && !productSearchField.getText().isBlank();
-            if (results.size() == 1 || typed) {
+            String typed = productSearchField.getText() == null ? "" : productSearchField.getText().trim();
+            if (!typed.isEmpty() && typed.equalsIgnoreCase(displayedProductSearchTerm)) {
                 p = results.stream().filter(x -> x.getQuantityInStock() > 0).findFirst().orElse(null);
             }
         }
@@ -235,16 +255,25 @@ public class NewSaleController extends PageController {
     private void scan() {
         String code = productSearchField.getText() == null ? "" : productSearchField.getText().trim();
         if (code.isEmpty()) return;
+        searchDelay.stop();
+        productSearchVersion++; // invalidate any name-search request that is still in flight
+        displayedProductSearchTerm = "";
+        productResultsTable.getSelectionModel().clearSelection();
+        productResultsTable.getItems().clear();
         Async.run(() -> AppContext.get().products.getByBarcode(code), found -> {
+            // Ignore a late response if the cashier has already entered another code.
+            String current = productSearchField.getText() == null ? "" : productSearchField.getText().trim();
+            if (!current.equals(code)) return;
             if (found.isPresent() && found.get().isActive()) {
                 addProduct(found.get());
                 productSearchField.clear();
-            } else if (productResultsTable.getItems().size() == 1) {
-                addProduct(productResultsTable.getItems().get(0));
-                productSearchField.clear();
             } else {
+                // Never fall back to the table: it may still contain results from an older search.
                 Ui.showMessage(saleErrorLabel, "No product with the barcode " + code + ".");
             }
+        }, err -> {
+            String current = productSearchField.getText() == null ? "" : productSearchField.getText().trim();
+            if (current.equals(code)) Ui.showMessage(saleErrorLabel, Ui.message(err));
         });
     }
 
