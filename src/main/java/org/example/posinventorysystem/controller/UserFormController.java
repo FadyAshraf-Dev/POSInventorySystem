@@ -6,8 +6,8 @@ import org.example.posinventorysystem.app.AppContext;
 import org.example.posinventorysystem.model.Role;
 import org.example.posinventorysystem.model.User;
 import org.example.posinventorysystem.service.UserService;
-import org.example.posinventorysystem.ui.Async;
-import org.example.posinventorysystem.ui.Ui;
+import org.example.posinventorysystem.navigation.Async;
+import org.example.posinventorysystem.navigation.Ui;
 
 import java.util.List;
 
@@ -32,7 +32,6 @@ public class UserFormController {
         for (TextInputControl f : List.of(fullNameField, usernameField, passwordField, confirmPasswordField)) {
             f.textProperty().addListener((o, a, b) -> Ui.showMessage(formErrorLabel, null));
         }
-        setUser(null);
     }
 
     /** null = add a new user. */

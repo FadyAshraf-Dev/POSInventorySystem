@@ -7,8 +7,8 @@ import org.example.posinventorysystem.app.AppContext;
 import org.example.posinventorysystem.model.Category;
 import org.example.posinventorysystem.model.Product;
 import org.example.posinventorysystem.model.Unit;
-import org.example.posinventorysystem.ui.Async;
-import org.example.posinventorysystem.ui.Ui;
+import org.example.posinventorysystem.navigation.Async;
+import org.example.posinventorysystem.navigation.Ui;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -37,7 +37,6 @@ public class ProductFormController {
         }
         quantityField.setText("0");
         reorderLevelField.setText("0");
-        setProduct(null);
     }
 
     /** null = add a new product. */
