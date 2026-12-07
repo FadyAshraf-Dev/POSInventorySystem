@@ -4,12 +4,12 @@ import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import org.example.posinventorysystem.app.AppContext;
-import org.example.posinventorysystem.app.Navigator;
-import org.example.posinventorysystem.app.View;
+import org.example.posinventorysystem.navigation.Navigator;
+import org.example.posinventorysystem.navigation.View;
 import org.example.posinventorysystem.model.User;
 import org.example.posinventorysystem.service.CurrentUser;
 import org.example.posinventorysystem.service.LookupService.SaleRow;
-import org.example.posinventorysystem.ui.*;
+import org.example.posinventorysystem.navigation.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -39,6 +39,7 @@ public class SalesController extends PageController {
 
     private Pager<SaleRow> pager;
     private List<SaleRow> all = List.of();
+    private long reloadVersion;
 
     @FXML
     private void initialize() {
@@ -126,9 +127,24 @@ public class SalesController extends PageController {
     }
 
     private void reload() {
-        LocalDate from = fromDatePicker.getValue() != null ? fromDatePicker.getValue() : LocalDate.of(2000, 1, 1);
-        LocalDate to = toDatePicker.getValue() != null ? toDatePicker.getValue() : LocalDate.now().plusYears(1);
+        long requestVersion = ++reloadVersion;
+        LocalDate selectedFrom = fromDatePicker.getValue();
+        LocalDate selectedTo = toDatePicker.getValue();
+        if (selectedFrom != null && selectedTo != null && selectedFrom.isAfter(selectedTo)) {
+            all = List.of();
+            pager.setItems(all);
+            totalInvoicesValue.setText("0");
+            completedInvoicesValue.setText("0");
+            heldInvoicesValue.setText("0");
+            completedRevenueValue.setText(Ui.money(BigDecimal.ZERO));
+            saleCountLabel.setText(Ui.plural(0, "invoice"));
+            salesSubtitleLabel.setText("Start date must be on or before end date.");
+            return;
+        }
+        LocalDate from = selectedFrom != null ? selectedFrom : LocalDate.of(2000, 1, 1);
+        LocalDate to = selectedTo != null ? selectedTo : LocalDate.now().plusYears(1);
         Async.run(() -> AppContext.get().lookup.getSaleRows(from, to), rows -> {
+            if (requestVersion != reloadVersion) return;
             all = rows.stream().sorted((a, b) -> b.sale().getSaleDate().compareTo(a.sale().getSaleDate())).toList();
             salesSubtitleLabel.setText(CurrentUser.isAdmin() ? "All invoices of the store" : "Your invoices");
             totalInvoicesValue.setText(String.valueOf(all.size()));
