@@ -7,12 +7,12 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
 import org.example.posinventorysystem.app.AppContext;
-import org.example.posinventorysystem.app.Navigator;
-import org.example.posinventorysystem.app.View;
+import org.example.posinventorysystem.navigation.Navigator;
+import org.example.posinventorysystem.navigation.View;
 import org.example.posinventorysystem.model.Product;
 import org.example.posinventorysystem.service.CurrentUser;
-import org.example.posinventorysystem.ui.Async;
-import org.example.posinventorysystem.ui.Ui;
+import org.example.posinventorysystem.navigation.Async;
+import org.example.posinventorysystem.navigation.Ui;
 
 import java.util.List;
 
@@ -71,7 +71,9 @@ public class TopbarController {
     private void search(String term) {
         if (term == null || term.isBlank()) return;
         String t = term.trim();
-        if (t.regionMatches(true, 0, "INV", 0, 3)) {
+        // Invoice numbers have the exact form INV-YYYY-NNNN. A product may legitimately
+        // start with "INV", so a prefix alone must not hijack the global search.
+        if (t.matches("(?i)^INV-\\d{4}-\\d+$")) {
             Navigator.<SalesController>show(View.SALES, c -> c.setSearch(t));
         } else if (CurrentUser.isAdmin()) {
             Navigator.<ProductsController>show(View.PRODUCTS, c -> c.setSearch(t));
