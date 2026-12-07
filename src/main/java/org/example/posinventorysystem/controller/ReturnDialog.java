@@ -6,11 +6,11 @@ import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import org.example.posinventorysystem.app.AppContext;
-import org.example.posinventorysystem.app.Navigator;
+import org.example.posinventorysystem.navigation.Navigator;
 import org.example.posinventorysystem.service.dto.CartLine;
 import org.example.posinventorysystem.service.dto.ReturnableItem;
-import org.example.posinventorysystem.ui.Async;
-import org.example.posinventorysystem.ui.Ui;
+import org.example.posinventorysystem.navigation.Async;
+import org.example.posinventorysystem.navigation.Ui;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -76,8 +76,9 @@ public final class ReturnDialog {
             }
             if (lines.isEmpty()) { error.setText("Choose at least one item to return."); return; }
             if (reason.getText().isBlank()) { error.setText("Enter a reason for the return."); return; }
+            String returnReason = reason.getText().trim();
             okButton.setDisable(true);
-            Async.runVoid(() -> AppContext.get().returns.returnItems(saleId, lines, reason.getText()), () -> {
+            Async.runVoid(() -> AppContext.get().returns.returnItems(saleId, lines, returnReason), () -> {
                 dialog.close();
                 onDone.run();
             }, err -> {
