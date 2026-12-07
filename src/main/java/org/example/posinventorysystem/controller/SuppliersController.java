@@ -3,10 +3,10 @@ package org.example.posinventorysystem.controller;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import org.example.posinventorysystem.app.AppContext;
-import org.example.posinventorysystem.app.Navigator;
-import org.example.posinventorysystem.app.View;
+import org.example.posinventorysystem.navigation.Navigator;
+import org.example.posinventorysystem.navigation.View;
 import org.example.posinventorysystem.model.Supplier;
-import org.example.posinventorysystem.ui.*;
+import org.example.posinventorysystem.navigation.*;
 
 import java.util.List;
 
@@ -39,7 +39,7 @@ public class SuppliersController extends PageController {
                 Ui.editButton(() -> openForm(s, FormMode.EDIT)),
                 Ui.deleteButton(() -> delete(s))));
 
-        Ui.fillFilter(statusFilterCombo, "All statuses", List.of("Active", "Inactive"));
+        Ui.fillFilter(statusFilterCombo, "All statuses", List.of("Active"));
         statusFilterCombo.valueProperty().addListener((o, a, b) -> applyFilter());
         supplierSearchField.textProperty().addListener((o, a, b) -> applyFilter());
         clearFiltersButton.setOnAction(e -> {
@@ -62,12 +62,10 @@ public class SuppliersController extends PageController {
 
     private void applyFilter() {
         String t = supplierSearchField.getText() == null ? "" : supplierSearchField.getText().trim().toLowerCase();
-        String status = statusFilterCombo.getValue();
         List<Supplier> shown = all.stream()
                 .filter(s -> t.isEmpty()
                         || s.getSupplierName().toLowerCase().contains(t)
                         || (s.getPhone() != null && s.getPhone().toLowerCase().contains(t)))
-                .filter(s -> !"Inactive".equals(status))
                 .toList();
         pager.setItems(shown);
         supplierCountLabel.setText(Ui.plural(shown.size(), "supplier"));

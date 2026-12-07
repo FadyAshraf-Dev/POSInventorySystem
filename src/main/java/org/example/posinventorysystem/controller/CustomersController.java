@@ -4,11 +4,11 @@ import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import org.example.posinventorysystem.app.AppContext;
-import org.example.posinventorysystem.app.Navigator;
-import org.example.posinventorysystem.app.View;
+import org.example.posinventorysystem.navigation.Navigator;
+import org.example.posinventorysystem.navigation.View;
 import org.example.posinventorysystem.model.Customer;
 import org.example.posinventorysystem.service.CurrentUser;
-import org.example.posinventorysystem.ui.*;
+import org.example.posinventorysystem.navigation.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +48,7 @@ public class CustomersController extends PageController {
             return buttons;
         });
 
-        Ui.fillFilter(statusFilterCombo, "All statuses", List.of("Active", "Inactive"));
+        Ui.fillFilter(statusFilterCombo, "All statuses", List.of("Active"));
         statusFilterCombo.valueProperty().addListener((o, a, b) -> applyFilter());
         customerSearchField.textProperty().addListener((o, a, b) -> applyFilter());
         clearFiltersButton.setOnAction(e -> {
@@ -72,12 +72,10 @@ public class CustomersController extends PageController {
 
     private void applyFilter() {
         String t = customerSearchField.getText() == null ? "" : customerSearchField.getText().trim().toLowerCase();
-        String status = statusFilterCombo.getValue();
         List<Customer> shown = all.stream()
                 .filter(c -> t.isEmpty()
                         || c.getCustomerName().toLowerCase().contains(t)
                         || (c.getPhone() != null && c.getPhone().toLowerCase().contains(t)))
-                .filter(c -> !"Inactive".equals(status))
                 .toList();
         pager.setItems(shown);
         customerCountLabel.setText(Ui.plural(shown.size(), "customer"));
