@@ -18,7 +18,7 @@
     - Account active checkbox maps to is_active. deleted_at is not exposed in this form.
     Assign the controller later in Scene Builder / application code.
 -->
-<VBox styleClass="dialog" prefWidth="560" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<VBox styleClass="dialog" prefWidth="560" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.posinventorysystem.controller.UserFormController"
       stylesheets="@Dashboard.css, @pages.css">
 
     <HBox styleClass="dialog-head" alignment="CENTER_LEFT">

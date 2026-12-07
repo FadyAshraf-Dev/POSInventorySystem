@@ -24,7 +24,6 @@ public final class PasswordHasher {
                 + Base64.getEncoder().encodeToString(salt) + "$"
                 + Base64.getEncoder().encodeToString(hash);
     }
-
     public static boolean verify(String password, String stored) {
         if (password == null || stored == null) return false;
         String[] parts = stored.split("\\$");

@@ -18,9 +18,9 @@ mvn javafx:run
 ## 3) الدخول (الـ seed اتعدّل وفيه باسوردات شغالة)
 | User | Password | Role |
 |------|----------|------|
-| fady.admin | admin123 | Admin |
-| hana.m | cashier123 | Cashier |
-| youssef.t | cashier123 | Cashier |
+| fady.admin | fady.admin | Admin |
+| hana.m | hana.m | Cashier |
+| youssef.t | youssef.t | Cashier |
 
 ## هيكل الربط
 FXML (fx:controller) -> controller/*Controller -> app/AppContext -> service/* -> repo/* -> MySQL

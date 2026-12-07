@@ -2,6 +2,7 @@ module org.example.posinventorysystem {
     requires javafx.controls;
     requires javafx.fxml;
     requires java.sql;
+    requires java.prefs;
     requires com.zaxxer.hikari;
 
     opens org.example.posinventorysystem.app to javafx.fxml, javafx.graphics;

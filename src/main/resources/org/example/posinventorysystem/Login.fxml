@@ -24,7 +24,7 @@
   Brand panel: 480 wide (navy). Form column: remaining width, form card 360 wide, centred.
   Icons are SVGPath nodes (24x24 design grid) scaled with scaleX/scaleY and styled by .icon in Login.css.
 -->
-<HBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+<HBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.posinventorysystem.controller.LoginController"
       prefWidth="1040.0" prefHeight="640.0"
       styleClass="login-root" stylesheets="@Login.css">
    <children>

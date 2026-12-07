@@ -27,7 +27,7 @@
                         parentheses it must match  ^\+?\d{7,15}$   (e.g. 01012345678 or +20 10 1234 5678)
         address       : required (not blank)
      formErrorLabel is the general message line (same as the other forms), e.g. for a failed save. -->
-<VBox styleClass="dialog" prefWidth="480" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<VBox styleClass="dialog" prefWidth="480" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.posinventorysystem.controller.SupplierFormController"
       stylesheets="@Dashboard.css, @pages.css">
 
     <HBox styleClass="dialog-head" alignment="CENTER_LEFT">

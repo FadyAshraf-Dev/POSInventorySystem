@@ -9,7 +9,7 @@
 <!-- Add / Edit Product dialog (open it as a modal Stage from the Products page).
      Every field is a column of the product table; category and unit are chosen from category / unit rows.
      product_id is auto-generated, so it is not shown. Change the title to "Edit Product" via #formTitleLabel. -->
-<VBox styleClass="dialog" prefWidth="560" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<VBox styleClass="dialog" prefWidth="560" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.posinventorysystem.controller.ProductFormController"
       stylesheets="@Dashboard.css, @pages.css">
 
     <HBox styleClass="dialog-head" alignment="CENTER_LEFT">

@@ -21,7 +21,7 @@
         7 | Frozen Foods  | 23
         8 | Personal Care | 29
 -->
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.posinventorysystem.controller.CategoriesController"
             stylesheets="@Dashboard.css, @pages.css"
             styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
 

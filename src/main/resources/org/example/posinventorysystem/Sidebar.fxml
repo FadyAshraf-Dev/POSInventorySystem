@@ -7,7 +7,7 @@
 
 <!-- Shared sidebar. Set fx:controller (e.g. SidebarController) here or in Scene Builder.
      Active page: the controller moves the "nav-item-active" style class to the current button. -->
-<VBox styleClass="sidebar" prefWidth="248" minWidth="248" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@Dashboard.css">
+<VBox styleClass="sidebar" prefWidth="248" minWidth="248" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.posinventorysystem.controller.SidebarController" stylesheets="@Dashboard.css">
     <HBox styleClass="brand" alignment="CENTER_LEFT" spacing="12" prefHeight="64" minHeight="64">
         <StackPane styleClass="logo" prefWidth="44" prefHeight="32" minWidth="44" minHeight="32">
             <SVGPath styleClass="icon-white" content="M3 4h2l2.5 11h10L20 7H6.5M9 20h.01M17 20h.01" scaleX="0.7" scaleY="0.7"/>
