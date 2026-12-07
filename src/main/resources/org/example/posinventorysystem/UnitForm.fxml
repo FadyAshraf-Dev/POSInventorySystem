@@ -8,7 +8,7 @@
 <!-- Add / Edit Unit dialog (open it as a modal Stage from the Units page).
      The only editable column of unit is unit_name; unit_id is auto-generated, so it is not shown.
      Change the title to "Edit Unit" via #formTitleLabel. -->
-<VBox styleClass="dialog" prefWidth="440" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<VBox styleClass="dialog" prefWidth="440" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.posinventorysystem.controller.UnitFormController"
       stylesheets="@Dashboard.css, @Pages.css">
 
     <HBox styleClass="dialog-head" alignment="CENTER_LEFT">

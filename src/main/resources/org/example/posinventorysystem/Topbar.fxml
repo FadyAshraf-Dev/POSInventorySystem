@@ -6,7 +6,7 @@
 <?import javafx.scene.shape.SVGPath?>
 
 <!-- Shared top bar. Set fx:controller (e.g. TopbarController). Change the title via #pageTitleLabel. -->
-<HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="16" prefHeight="64" minHeight="64" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@Dashboard.css">
+<HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="16" prefHeight="64" minHeight="64" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.posinventorysystem.controller.TopbarController" stylesheets="@Dashboard.css">
     <Button fx:id="toggleSidebarButton" styleClass="icon-button" prefWidth="36" prefHeight="36">
         <graphic><SVGPath styleClass="icon-gray" content="M4 6h16M4 12h16M4 18h16"/></graphic></Button>
     <Label fx:id="pageTitleLabel" styleClass="page-title-sm" text="Dashboard" prefWidth="150"/>

@@ -34,7 +34,7 @@
         method returns purchases WITHOUT supplier names or item counts, and there is no cancel / refund method, no list-all and no pagination
         (footer buttons stay disabled). The controller/backend must join supplier names and item counts.
      CSS NOTE: the From / To pickers use styleClass "form-date", defined in the pages.css delivered with Sales.fxml. -->
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.posinventorysystem.controller.PurchasesController"
             stylesheets="@Dashboard.css, @pages.css"
             styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
 

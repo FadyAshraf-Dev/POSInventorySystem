@@ -8,9 +8,8 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.SVGPath?>
 
-<!-- Admin Dashboard: GUI only. Controller is NOT set here; set it in Scene Builder
-     (Controller panel) or add fx:controller="your.package.DashboardController" -->
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<!-- Admin Dashboard: GUI only. Controller is set via fx:controller on the root element. -->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.posinventorysystem.controller.DashboardController"
             stylesheets="@Dashboard.css"
             styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
 

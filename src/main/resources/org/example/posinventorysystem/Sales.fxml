@@ -47,7 +47,7 @@
         Its row therefore shows EGP 485.80 and the Completed Revenue card includes 485.80.
      BACKEND NOTE: SaleService has no full sales-list method for non-admins that returns names / sale_id; the controller
         is responsible for joining names. No pagination exists, so the footer buttons stay disabled. -->
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.posinventorysystem.controller.SalesController"
             stylesheets="@Dashboard.css, @pages.css"
             styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
 

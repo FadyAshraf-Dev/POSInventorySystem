@@ -30,7 +30,7 @@
                 6291001000073 | Leather Belt - Brown        | Accessories   | Piece |   0      | 20         | Out of Stock (seed: 90)
                 6291001000080 | Kids Hoodie - Grey          | Kids Wear     | Piece |  50      | 10         | In Stock
              Summary for these rows: Total Products 8, Total Stock 330 units, Low Stock 2, Out of Stock 1. -->
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.posinventorysystem.controller.InventoryController"
             stylesheets="@Dashboard.css, @pages.css"
             styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
 

@@ -8,7 +8,7 @@
 <!-- Add / Edit Category dialog (open it as a modal Stage from the Categories page).
      The only editable column of category is category_name; category_id is auto-generated, so it is not shown.
      Change the title to "Edit Category" via #formTitleLabel. -->
-<VBox styleClass="dialog" prefWidth="440" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<VBox styleClass="dialog" prefWidth="440" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.posinventorysystem.controller.CategoryFormController"
       stylesheets="@Dashboard.css, @pages.css">
 
     <HBox styleClass="dialog-head" alignment="CENTER_LEFT">

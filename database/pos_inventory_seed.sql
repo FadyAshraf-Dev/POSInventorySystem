@@ -56,12 +56,12 @@ INSERT INTO customer (customer_id, customer_name, phone, address) VALUES
                                                                       (4, 'Nourhan Sameh', '01099988776', '9 Maadi Corniche, Cairo, Egypt');
 
 -- ------------------------------------------------------------
--- user  (password_hash values are placeholders — bcrypt('password123') style)
+-- user  (password_hash = PBKDF2 hashes; each password equals its username)
 -- ------------------------------------------------------------
 INSERT INTO user (user_id, full_name, username, password_hash, role_id, is_active) VALUES
-                                                                                       (1, 'Fady Admin', 'fady.admin', '$2y$10$abcdefghijklmnopqrstuv1234567890ABCDEFGHIJKLMNOPQRS', 1, 1),
-                                                                                       (2, 'Hana Mostafa', 'hana.m', '$2y$10$abcdefghijklmnopqrstuv1234567890ABCDEFGHIJKLMNOPQRT', 2, 1),
-                                                                                       (3, 'Youssef Tarek', 'youssef.t', '$2y$10$abcdefghijklmnopqrstuv1234567890ABCDEFGHIJKLMNOPQRU', 2, 1);
+                                                                                       (1, 'Fady Admin', 'fady.admin', 'pbkdf2$120000$Wgm/kDTco9hULWnCfd8SUg==$1f+VA7tKesgiUH1hmYs5iCWcRAnWSFShdtEDeGwV+ZQ=', 1, 1),
+                                                                                       (2, 'Hana Mostafa', 'hana.m', 'pbkdf2$120000$SuiyIM4rrXTNqaEuVuI1CQ==$Ww76S7DvkkPpw6uQsqMkrA+HN8uga5laGgGLt+q139c=', 2, 1),
+                                                                                       (3, 'Youssef Tarek', 'youssef.t', 'pbkdf2$120000$BEEJNw0e7cngGy0TosS8OQ==$4N7q0LfLBb2Zg+GYBGeK2Etxx9W83xZrj6+9eQBVWr0=', 2, 1);
 
 -- ------------------------------------------------------------
 -- product (is_active defaults to 1 — all active/sellable)

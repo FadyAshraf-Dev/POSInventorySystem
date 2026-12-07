@@ -12,7 +12,7 @@
       store_address, store_phone, store_email.
     No extra preferences (theme, language, receipt settings, etc.) are assumed.
 -->
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.posinventorysystem.controller.SettingController"
             stylesheets="@Dashboard.css, @pages.css"
             styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
 

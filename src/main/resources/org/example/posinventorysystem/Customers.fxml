@@ -24,7 +24,7 @@
         3 | Omar Khaled      | 01555123456 | 3 Heliopolis Ave, Cairo, Egypt | NULL -> Active
         4 | Nourhan Sameh    | 01099988776 | 9 Maadi Corniche, Cairo, Egypt | NULL -> Active
      Summary for the sample rows: Total 4, Active 4, Inactive 0. -->
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.posinventorysystem.controller.CustomersController"
             stylesheets="@Dashboard.css, @pages.css"
             styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
 

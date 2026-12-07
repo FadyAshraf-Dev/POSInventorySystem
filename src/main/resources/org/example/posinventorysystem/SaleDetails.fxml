@@ -41,7 +41,7 @@
         (total would be 478.80). The other three seed invoices are consistent.
      Held sample INV-2026-0004 (sale_id 4, customer_id NULL, Hana Mostafa): 1 x Leather Belt - Brown, 120.00 | 0.00 | 16.80 | 136.80,
         and NO payment rows -> the payments empty state is shown. -->
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.posinventorysystem.controller.SaleDetailsController"
             stylesheets="@Dashboard.css, @pages.css"
             styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
 

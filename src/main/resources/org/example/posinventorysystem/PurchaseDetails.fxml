@@ -27,7 +27,7 @@
        Grand Total = purchase.total exactly as stored. Do not recalculate or add tax/discount.
      This page is read-only. It does not cancel, refund, edit, or delete purchases.
      Example values below are design-time placeholders and must be replaced by the controller. -->
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.posinventorysystem.controller.PurchaseDetailsController"
             stylesheets="@Dashboard.css, @pages.css"
             styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
 

@@ -42,7 +42,7 @@
      BACKEND GAP: the current services have NO hold method (SaleService only has calculate / generateInvoiceNo / completeSale),
         so the controller should keep holdSaleButton disabled until the backend adds it.
      Sample rows below are placeholders only; the controller replaces them (tables are empty in the FXML). -->
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.posinventorysystem.controller.NewSaleController"
             stylesheets="@Dashboard.css, @pages.css"
             styleClass="root-pane" prefWidth="1280" prefHeight="720" minWidth="1232" minHeight="600">
 
