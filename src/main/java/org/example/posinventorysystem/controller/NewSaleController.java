@@ -115,10 +115,7 @@ public class NewSaleController extends PageController {
         searchDelay.setOnFinished(e -> search());
         productSearchField.textProperty().addListener((o, a, b) -> searchDelay.playFromStart());
         productSearchField.setOnAction(e -> scan());
-        addProductButton.setOnAction(e -> {
-            Product p = productResultsTable.getSelectionModel().getSelectedItem();
-            if (p != null) addProduct(p);
-        });
+        addProductButton.setOnAction(e -> addSelectedProduct());
         productResultsTable.setRowFactory(tv -> {
             TableRow<Product> row = new TableRow<>();
             row.setOnMouseClicked(e -> { if (e.getClickCount() == 2 && !row.isEmpty()) addProduct(row.getItem()); });
@@ -212,6 +209,26 @@ public class NewSaleController extends PageController {
             productResultsTable.setItems(FXCollections.observableArrayList(
                     list.stream().filter(Product::isActive).limit(60).toList()));
         }, err -> { });
+    }
+
+    /**
+     * "Add Product" button: adds the selected result row. With no selection it falls back to the only result,
+     * or to the first in-stock match of what was typed, and otherwise tells the cashier what to do.
+     */
+    private void addSelectedProduct() {
+        Product p = productResultsTable.getSelectionModel().getSelectedItem();
+        if (p == null) {
+            List<Product> results = productResultsTable.getItems();
+            boolean typed = productSearchField.getText() != null && !productSearchField.getText().isBlank();
+            if (results.size() == 1 || typed) {
+                p = results.stream().filter(x -> x.getQuantityInStock() > 0).findFirst().orElse(null);
+            }
+        }
+        if (p == null) {
+            Ui.info("Add Product", "Select a product from the list first (or type a name or barcode), then click Add Product.");
+            return;
+        }
+        addProduct(p);
     }
 
     /** Enter in the search box: a barcode scanner types the code and presses Enter. */
