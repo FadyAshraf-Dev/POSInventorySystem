@@ -8,9 +8,9 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import org.example.posinventorysystem.app.AppContext;
 import org.example.posinventorysystem.model.Supplier;
-import org.example.posinventorysystem.ui.Async;
-import org.example.posinventorysystem.ui.FormMode;
-import org.example.posinventorysystem.ui.Ui;
+import org.example.posinventorysystem.navigation.Async;
+import org.example.posinventorysystem.navigation.FormMode;
+import org.example.posinventorysystem.navigation.Ui;
 
 /** Add / Edit / View supplier dialog (name, phone and address are required by this form). */
 public class SupplierFormController {

@@ -2,7 +2,7 @@ package org.example.posinventorysystem.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import org.example.posinventorysystem.app.View;
+import org.example.posinventorysystem.navigation.View;
 
 /**
  * Base class of every page controller. Each page FXML includes Sidebar.fxml and Topbar.fxml with

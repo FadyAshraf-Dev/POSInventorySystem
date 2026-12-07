@@ -4,12 +4,12 @@ import javafx.print.PrinterJob;
 import javafx.scene.control.*;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
-import org.example.posinventorysystem.app.Navigator;
+import org.example.posinventorysystem.navigation.Navigator;
 import org.example.posinventorysystem.model.Payment;
 import org.example.posinventorysystem.model.Setting;
 import org.example.posinventorysystem.service.dto.ReceiptLine;
 import org.example.posinventorysystem.service.dto.SaleReceipt;
-import org.example.posinventorysystem.ui.Ui;
+import org.example.posinventorysystem.navigation.Ui;
 
 import java.math.BigDecimal;
 

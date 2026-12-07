@@ -12,11 +12,11 @@ import javafx.scene.shape.SVGPath;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
 import org.example.posinventorysystem.app.AppContext;
-import org.example.posinventorysystem.app.Navigator;
+import org.example.posinventorysystem.navigation.Navigator;
 import org.example.posinventorysystem.repo.RepositoryException;
 import org.example.posinventorysystem.service.BusinessException;
-import org.example.posinventorysystem.ui.Async;
-import org.example.posinventorysystem.ui.Ui;
+import org.example.posinventorysystem.navigation.Async;
+import org.example.posinventorysystem.navigation.Ui;
 
 import java.util.prefs.Preferences;
 

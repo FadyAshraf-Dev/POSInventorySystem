@@ -3,12 +3,12 @@ package org.example.posinventorysystem.controller;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import org.example.posinventorysystem.app.AppContext;
-import org.example.posinventorysystem.app.Navigator;
-import org.example.posinventorysystem.app.View;
+import org.example.posinventorysystem.navigation.Navigator;
+import org.example.posinventorysystem.navigation.View;
 import org.example.posinventorysystem.model.Category;
 import org.example.posinventorysystem.model.Product;
 import org.example.posinventorysystem.model.Unit;
-import org.example.posinventorysystem.ui.*;
+import org.example.posinventorysystem.navigation.*;
 
 import java.util.HashMap;
 import java.util.List;

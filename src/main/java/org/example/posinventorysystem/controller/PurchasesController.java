@@ -3,10 +3,10 @@ package org.example.posinventorysystem.controller;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import org.example.posinventorysystem.app.AppContext;
-import org.example.posinventorysystem.app.Navigator;
-import org.example.posinventorysystem.app.View;
+import org.example.posinventorysystem.navigation.Navigator;
+import org.example.posinventorysystem.navigation.View;
 import org.example.posinventorysystem.service.LookupService.PurchaseRow;
-import org.example.posinventorysystem.ui.*;
+import org.example.posinventorysystem.navigation.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

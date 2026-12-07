@@ -6,8 +6,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import org.example.posinventorysystem.app.AppContext;
 import org.example.posinventorysystem.model.Unit;
-import org.example.posinventorysystem.ui.Async;
-import org.example.posinventorysystem.ui.Ui;
+import org.example.posinventorysystem.navigation.Async;
+import org.example.posinventorysystem.navigation.Ui;
 
 /** Add / Edit unit dialog. */
 public class UnitFormController {
