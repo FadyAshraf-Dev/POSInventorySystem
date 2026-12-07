@@ -8,15 +8,15 @@ import javafx.scene.chart.PieChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.*;
 import org.example.posinventorysystem.app.AppContext;
-import org.example.posinventorysystem.app.Navigator;
-import org.example.posinventorysystem.app.View;
+import org.example.posinventorysystem.navigation.Navigator;
+import org.example.posinventorysystem.navigation.View;
 import org.example.posinventorysystem.model.User;
 import org.example.posinventorysystem.repo.ReportRepository.*;
 import org.example.posinventorysystem.service.ReportService;
 import org.example.posinventorysystem.service.dto.SaleReportRow;
 import org.example.posinventorysystem.service.dto.SalesFilter;
-import org.example.posinventorysystem.ui.Async;
-import org.example.posinventorysystem.ui.Ui;
+import org.example.posinventorysystem.navigation.Async;
+import org.example.posinventorysystem.navigation.Ui;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -45,6 +45,8 @@ public class ReportsController extends PageController {
             saleTotalCol, saleStatusCol, salePaymentCol;
 
     private List<String> outOfStockNames = List.of();
+    private long reportLoadVersion;
+    private long salesTableLoadVersion;
 
     @FXML
     private void initialize() {
@@ -74,6 +76,8 @@ public class ReportsController extends PageController {
         Async.run(() -> AppContext.get().users.getAll(), users -> Ui.fillFilter(cashierFilterCombo, ALL_CASHIERS, users), e -> { });
 
         applyDateFilterButton.setOnAction(e -> loadAll());
+        fromDatePicker.valueProperty().addListener((o, a, b) -> loadAll());
+        toDatePicker.valueProperty().addListener((o, a, b) -> loadAll());
         cashierFilterCombo.valueProperty().addListener((o, a, b) -> loadSalesTable());
         paymentMethodFilterCombo.valueProperty().addListener((o, a, b) -> loadSalesTable());
         saleStatusFilterCombo.valueProperty().addListener((o, a, b) -> loadSalesTable());
@@ -99,7 +103,13 @@ public class ReportsController extends PageController {
     }
 
     private void loadAll() {
-        if (!validRange()) return;
+        long requestVersion = ++reportLoadVersion;
+        if (!validRange()) {
+            ++salesTableLoadVersion;
+            salesReportTable.getItems().clear();
+            salesReportCountLabel.setText(Ui.plural(0, "invoice"));
+            return;
+        }
         LocalDate f = from(), t = to();
         record Data(BigDecimal total, ProfitSummary profit, List<DailySales> daily, List<SalesByPaymentMethod> methods,
                     List<SalesByCategory> categories, List<SalesByCashier> cashiers, List<TopSellingProduct> top,
@@ -110,6 +120,7 @@ public class ReportsController extends PageController {
                     r.getSalesByPaymentMethod(f, t), r.getSalesByCategory(f, t), r.getSalesByCashier(f, t),
                     r.getTopProducts(10, f, t), r.getInventoryValue(), r.getOutOfStock());
         }, d -> {
+            if (requestVersion != reportLoadVersion) return;
             totalSalesValue.setText(Ui.moneyC(d.total()));
             revenueValue.setText(Ui.moneyC(d.profit().revenue()));
             costValue.setText(Ui.moneyC(d.profit().cost()));
@@ -140,6 +151,7 @@ public class ReportsController extends PageController {
     }
 
     private void loadSalesTable() {
+        long requestVersion = ++salesTableLoadVersion;
         if (from() == null || to() == null || from().isAfter(to())) return;
         User cashier = cashierFilterCombo.getValue();
         String method = paymentMethodFilterCombo.getValue();
@@ -149,6 +161,7 @@ public class ReportsController extends PageController {
                 method == null || method.startsWith("All ") ? null : method.toLowerCase(),
                 status == null || status.startsWith("All ") ? null : status.toLowerCase());
         Async.run(() -> AppContext.get().reports.getSalesReport(filter), rows -> {
+            if (requestVersion != salesTableLoadVersion) return;
             salesReportTable.getItems().setAll(rows);
             salesReportCountLabel.setText(Ui.plural(rows.size(), "invoice"));
         });
