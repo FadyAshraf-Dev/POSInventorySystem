@@ -15,13 +15,16 @@
 [![HikariCP](https://img.shields.io/badge/HikariCP-7.1.0-4479A1?style=for-the-badge)](https://github.com/brettwooldridge/HikariCP)
 [![License](https://img.shields.io/badge/License-MIT-2E8B57?style=for-the-badge)](LICENSE)
 
+
+[Explore the Repository](https://github.com)
+&nbsp; • &nbsp;
+[Report an Issue](https://github.com)
+&nbsp; • &nbsp;
+[View Pull Requests](https://github.com)
+
 <br>
 
-[Explore the Repository](https://github.com/FadyAshraf-Dev/Stockline)
-&nbsp; • &nbsp;
-[Report an Issue](https://github.com/FadyAshraf-Dev/Stockline/issues)
-&nbsp; • &nbsp;
-[View Pull Requests](https://github.com/FadyAshraf-Dev/Stockline/pulls)
+<img src="docs/screenshots/demo.gif" alt="Stockline Application Demo" width="850"/>
 
 </div>
 
@@ -30,6 +33,7 @@
 ## Table of Contents
 
 - [Overview](#-overview)
+- [Screenshots](#-screenshots)
 - [What Stockline Offers](#-what-stockline-offers)
 - [Application Architecture](#-application-architecture)
 - [Technology Stack](#-technology-stack)
@@ -51,6 +55,53 @@
 The application is organized into clear layers rather than placing database queries and business rules directly inside the UI. JavaFX controllers handle presentation, service classes enforce business rules, repositories manage persistence, and HikariCP manages database connections.
 
 The project was developed collaboratively, with responsibilities spanning database design, data access, business logic, JavaFX screens, and application integration.
+
+---
+
+## 📸 Screenshots
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/login.png" alt="Login Screen" width="100%"/>
+      <br>
+      <sub><b>Login & Role-Based Authentication</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/dashboard.png" alt="Dashboard Screen" width="100%"/>
+      <br>
+      <sub><b>Store Overview & Dashboard</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/pos-sale.png" alt="POS Checkout Screen" width="100%"/>
+      <br>
+      <sub><b>Point of Sale Checkout</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/pos-payment.png" alt="POS Payment Processing" width="100%"/>
+      <br>
+      <sub><b>Payment & Receipt Generation</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/inventory.png" alt="Inventory Management Screen" width="100%"/>
+      <br>
+      <sub><b>Inventory & Stock Tracking</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/reports.png" alt="Sales and Profit Reports" width="100%"/>
+      <br>
+      <sub><b>Sales & Profit Reports</b></sub>
+    </td>
+  </tr>
+</table>
+</div>
+
+---
 
 ## ✨ What Stockline Offers
 
@@ -160,6 +211,10 @@ Stockline/
 │   ├── pos_inventory_schema.sql
 │   └── pos_inventory_seed.sql
 │
+├── docs/
+│   ├── branding/                  # Logo and brand mark SVGs
+│   └── screenshots/               # Application screenshots and demo GIF
+│
 ├── src/
 │   └── main/
 │       ├── java/
@@ -203,7 +258,8 @@ The project includes the Maven Wrapper, so a separate Maven installation is not 
 ### Clone the Repository
 
 ```bash
-git clone https://github.com/FadyAshraf-Dev/Stockline.git
+git clone https://github.com
+/FadyAshraf-Dev/Stockline.git
 cd Stockline
 ```
 
