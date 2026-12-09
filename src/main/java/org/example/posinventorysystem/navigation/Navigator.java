@@ -44,6 +44,9 @@ public final class Navigator {
 
     public static void init(Stage primaryStage) {
         stage = primaryStage;
+        try (java.io.InputStream in = Navigator.class.getResourceAsStream("/org/example/posinventorysystem/images/stockline-icon.png")) {
+            if (in != null) stage.getIcons().add(new javafx.scene.image.Image(in));
+        } catch (java.io.IOException ignored) { }
     }
 
     public static Stage stage() {
@@ -96,7 +99,7 @@ public final class Navigator {
             stage.setScene(scene);
         }
         current = view;
-        stage.setTitle(isLogin ? "POS & Inventory Management System" : AppContext.get().storeName() + " - " + view.title());
+        stage.setTitle(isLogin ? "Stockline" : "Stockline - " + view.title());
 
         if (isLogin) {
             scene.setRoot(root);

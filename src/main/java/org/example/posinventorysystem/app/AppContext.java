@@ -65,6 +65,6 @@ public final class AppContext {
 
     public String storeName() {
         Setting s = setting;
-        return (s == null || s.getStoreName() == null || s.getStoreName().isBlank()) ? "POS & Inventory" : s.getStoreName();
+        return (s == null || s.getStoreName() == null || s.getStoreName().isBlank()) ? "Stockline" : s.getStoreName();
     }
 }

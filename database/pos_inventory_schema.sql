@@ -1,5 +1,5 @@
 -- ============================================================
--- POS & Inventory Management System - Database Schema (v2)
+-- Stockline - Database Schema (v2)
 -- Target: MySQL 5.7+ / MariaDB 10.2+ (InnoDB, utf8mb4)
 --
 -- Changes from v1:

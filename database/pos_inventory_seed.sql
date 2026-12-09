@@ -1,5 +1,5 @@
 -- ============================================================
--- POS & Inventory Management System - Seed Data (v2)
+-- Stockline - Seed Data (v2)
 -- Run AFTER pos_inventory_schema.sql
 -- ============================================================
 

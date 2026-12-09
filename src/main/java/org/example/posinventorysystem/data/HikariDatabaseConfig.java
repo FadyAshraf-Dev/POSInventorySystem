@@ -65,7 +65,7 @@ public final class HikariDatabaseConfig {
             return getDataSource().getConnection();
         } catch (SQLException e) {
             throw new SQLException(
-                    "Unable to obtain a MySQL connection for POSInventorySystem. "
+                    "Unable to obtain a MySQL connection for Stockline. "
                             + "Check that MySQL is running and that the database and credentials are valid.",
                     e);
         }
