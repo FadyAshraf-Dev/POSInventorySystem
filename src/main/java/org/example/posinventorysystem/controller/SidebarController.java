@@ -53,7 +53,7 @@ public class SidebarController {
 
         // The cashier only sees the selling screens; the rest is administrator-only in the services.
         boolean admin = CurrentUser.isAdmin();
-        for (Button b : List.of(navDashboard, navProducts, navInventory, navPurchases, navSuppliers,
+        for (Button b : List.of(navDashboard, navCustomers, navProducts, navInventory, navPurchases, navSuppliers,
                 navReports, navUsers, navSettings)) {
             Ui.show(b, admin);
         }
